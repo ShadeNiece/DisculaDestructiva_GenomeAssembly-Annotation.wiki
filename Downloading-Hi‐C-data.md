@@ -25,7 +25,7 @@ chmod 400 <file>.pem
 ```
 sftp -i lwy647volsutkedu.PEM lwy647volsutkedu@s-2862c69c8b084e5cb.server.transfer.us-west-2.amazonaws.com
 ```
-* You should see the following prompts verifying 
+* You should see the following prompts verifying download
 ```
 The authenticity of host 's-2862c69c8b084e5cb.server.transfer.us-west-2.amazonaws.com (44.230.66.148)' can't be established.
 RSA key fingerprint is SHA256:Brw8i0Ep1koCcCk6s0H8ClE972cqdzLYUd9Cm881VrQ.
