@@ -50,5 +50,5 @@ Retrieving /results/23ddas111_1327064/Hi-C
 sftp> 
 ```
 
-Log out of the server
+Log out of the server by typing `bye`
 
