@@ -1,3 +1,11 @@
+### Raw Data
+Hi-C:
+* Data produced by Phase Genomics, received 12/15/2023
+* File: 23ddas111_1327065_S3HiC_R1.fastq.gz
+* File: 23ddas111_1327065_S3HiC_R2.fastq.gz
+* Folder: /pickett_flora/projects/dogwood/genomeCherBr/raw_data/Phase_HiC_CherBrave
+* Backup: [lwy647@vols.utk.edu](mailto:lwy647@vols.utk.edu) gdrive folder `My Drive/Grad School/MS_Project/Backup_data/Discula_raw/Hi-C`
+
 ### Email from Phase
 When you receive your Hi-C data from Phase, you will receive information pertaining to your user ID, the .PAM file, and how to remotely access their server for actually downloading the data.
 
