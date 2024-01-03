@@ -3,7 +3,7 @@ Hi-C:
 * Data produced by Phase Genomics, received 12/15/2023
 * File: 23ddas111_1327065_S3HiC_R1.fastq.gz
 * File: 23ddas111_1327065_S3HiC_R2.fastq.gz
-* Folder: /pickett_flora/projects/dogwood/genomeCherBr/raw_data/Phase_HiC_CherBrave
+* Folder: `/pickett_centaur/project/lwy647/discula_genome_assembly/raw_data/Hi-C/results/23ddas111_1327064/Hi-C`
 * Backup: [lwy647@vols.utk.edu](mailto:lwy647@vols.utk.edu) gdrive folder `My Drive/Grad School/MS_Project/Backup_data/Discula_raw/Hi-C`
 
 ### Email from Phase
