@@ -89,8 +89,8 @@ nano run_hifiasm.qsh
 #SBATCH --ntasks=32
 #SBATCH --mem=50G
 #SBATCH -A ACF-UTK0032
-#SBATCH --partition=campus
-#SBATCH --qos=campus
+#SBATCH --partition=condo-ut-genomics
+#SBATCH --qos=genomics
 #SBATCH --time=24:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
