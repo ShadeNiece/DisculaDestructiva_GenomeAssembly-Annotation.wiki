@@ -18,9 +18,11 @@ cd hifiasm && make
 ## 3. PBTK (PacBio Toolkit): bam2fastq
 * Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/01_pbtk_bam2fastq`
 * Documentation: [https://github.com/PacificBiosciences/pbtk](https://github.com/PacificBiosciences/pbtk)
+* We want to convert the bam we received from UW to a fastq that can be used as input for hifiasm
+
 1. Link raw bam to current directory
 ```
-ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/raw_data/dd_hifi_raw/23_DD_AS1112.SN/r84046_20240216_212323_1_B01/hifi_reads/m84046_240216_233301_s2.hifi_reads.unassigned.bam .
+ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/raw_data/dd_hifi_raw/23_DD_AS1112.SN/r84046_20240216_212323_1_B01/hifi_reads/*.unassigned* .
 ```
 
 2. Conda install PBTK
@@ -60,4 +62,17 @@ done
 
 ```
 sbatch run_pbtk_bam2fastq.qsh
+```
+* this will generate a fastq.gz file from your bam file
+
+## 4. LongQC
+
+## 5. Hifiasm
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/03_hifiasm`
+Documentation: [https://github.com/chhylp123/hifiasm](https://github.com/chhylp123/hifiasm)
+
+1. Link the HiFi and Hi-C fastq files
+```
+ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/01_pbtk_bam2fastq/*.fastq.gz .
+ln -s 
 ```
