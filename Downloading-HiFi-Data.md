@@ -35,6 +35,20 @@ nano run_pbtk_bam2fastq.qsh
 ```
 
 ```
+#!/bin/bash
+#SBATCH --job-name=run_pbtk_bam2fastq
+#SBATCH --nodes=1
+#SBATCH --ntasks=10
+#SBATCH --mem=10G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=1:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+
 conda activate pbtk
 
 for file in *bam
