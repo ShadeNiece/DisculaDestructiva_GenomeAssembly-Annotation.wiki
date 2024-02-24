@@ -462,3 +462,71 @@ mv aligned hap1_aligned
 ./scripts/common/cleanup.sh
 ```
 
+```
+bash run_juicer.sh
+```
+
+## 10. 3D-DNA: 3D Structuring
+Directory: ``
+Documentation: [https://github.com/aidenlab/3d-dna](https://github.com/aidenlab/3d-dna)
+
+1. Rename the merged_nodups.txt files from juicer to avoid overwriting them, then change back to the 3D-DNA directory. Renaming is more important if you have more than one haplotype (I don't), but I'm including this in case it's of use in the future.
+```
+cd /pickett_flora/projects/ash_longread_genomes/hifi_assemblies/hifi_novogene_12.2023/analysis/09_juicer/hap1_aligned
+mv merged_nodups.txt FA-AM46-male-version-T-A.hic.hap1.p_ctg.organelle-filtered_merged_nodups.txt
+cd /pickett_flora/projects/ash_longread_genomes/hifi_assemblies/hifi_novogene_12.2023/analysis/09_juicer/hap2_aligned
+mv merged_nodups.txt FA-AM46-male-version-T-A.hic.hap2.p_ctg.organelle-filtered_merged_nodups.txt
+cd /pickett_flora/projects/ash_longread_genomes/hifi_assemblies/hifi_novogene_12.2023/analysis/10_3D-DNA
+```
+
+2. Before running 3D-DNA, link the original assembly fasta and copy the merged_dup.txt files from juicer into the new directory.
+```
+ln -s ../08_remove_mitochondria/*.organelle-filtered.fasta .
+cp ../09_juicer/*aligned/*merged_nodups.txt .
+```
+
+3. Run 3D-DNA using Beant's parameters
+```
+nano run_3D-DNA.sh
+```
+
+```
+#Hap1
+hap1_fasta=FA-AM46-male-version-T-A.hic.hap1.p_ctg.organelle-filtered.fasta
+hap1_base=$(basename $hap1_fasta | sed 's/.fasta//')
+
+#Hap2
+hap2_fasta=FA-AM46-male-version-T-A.hic.hap2.p_ctg.organelle-filtered.fasta
+hap2_base=$(basename $hap2_fasta | sed 's/.fasta//')
+
+# Load Dependencies - if required (not required with conda install).
+## gnu parallel gcc8.4.1
+spack load /acgsl7y
+## Load java
+spack load /wgx2dcw
+
+# Run 3D-DNA - Hap1
+bash /pickett_flora/software/3d-dna-201008/run-asm-pipeline.sh \
+        --editor-repeat-coverage 8 \
+        --editor-coarse-resolution 50000 \
+        --editor-coarse-region 250000 \
+        $hap1_fasta \
+        ${hap1_base}_merged_nodups.txt \
+        >& ${hap1_base}.3d_dna.out
+
+# Run 3D-DNA - Hap2
+bash /pickett_flora/software/3d-dna-201008/run-asm-pipeline.sh \
+        --editor-repeat-coverage 8 \
+        --editor-coarse-resolution 50000 \
+        --editor-coarse-region 250000 \
+        $hap2_fasta \
+        ${hap2_base}_merged_nodups.txt \
+        >& ${hap2_base}.3d_dna.out
+```
+
+```
+run_3D-DNA.sh
+```
+
+4. Copy the final.hic and final.assembly files (from both haplotypes if applicable) to your local computer and visualized them in Juicebox.
+* comments: 
