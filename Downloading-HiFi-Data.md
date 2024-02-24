@@ -74,5 +74,44 @@ Documentation: [https://github.com/chhylp123/hifiasm](https://github.com/chhylp1
 1. Link the HiFi and Hi-C fastq files
 ```
 ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/01_pbtk_bam2fastq/*.fastq.gz .
-ln -s 
+ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/raw_data/dd_hic_raw/*.fastq.gz .
 ```
+
+2. Run hifiasm
+```
+nano run_hifiasm.qsh
+```
+
+```
+#!/bin/bash
+#SBATCH --job-name=run_hifiasm
+#SBATCH --nodes=1
+#SBATCH --ntasks=32
+#SBATCH --mem=50G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=24:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+
+
+hifi_reads=m84046_240216_233301_s2.hifi_reads.unassigned.fastq.gz
+hic_r1=23ddas111_1327065_S3HiC_R1.fastq.gz
+hic_r2=23ddas111_1327065_S3HiC_R2.fastq.gz
+outfile=dd_as111_assembly
+
+echo "HiFi Reads: $hifi_reads"
+echo "ONT Reads: $ont_reads"
+echo "HiC Read 1: $hic_r1"
+echo "HiC Read 2: $hic_r2"
+
+/lustre/isaac/proj/UTK0032/sniece/software/hifiasm/hifiasm \
+        -o $outfile \
+        -t 32 \
+        --hg-size 49m  \
+        --h1 $hic_r1 \
+        --h2 $hic_r2 \
+        $hifi_reads \
+        >& hifiasm_dd_as111.log
