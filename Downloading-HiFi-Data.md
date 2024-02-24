@@ -371,15 +371,14 @@ nano run_juicer.sh
 #path2fastas=(/pickett_flora/projects/ash_longread_genomes/hifi_assemblies/hifi_novogene_12.2023/analysis/08_remove_mitochondria)
 
 # Enter path to fasta assemblies here.
-path2fastas=(/pickett_flora/projects/ash_longread_genomes/hifi_assemblies/hifi_novogene_12.2023/analysis/08_remove_mitochondria)
+path2fastas=(/pickett_centaur/project/lwy647/discula_genome_assembly/analysis/01_juicer)
 # Enter path to raw hic reads here.
-path2hic_reads=(/pickett_flora/projects/ash_longread_genomes/raw_data/raw_data_phase_HiC_12.2023/am-46_1238562/Hi-C)
+path2hic_reads=(/pickett_centaur/project/lwy647/discula_genome_assembly/raw_data/Hi-C/results/23ddas111_1327064/Hi-C)
 
 ###########################################################################################################################################
 
 # Establish filepathing (no action required)
-hap1=($path2fastas/*hap1*.fasta)
-hap2=($path2fastas/*hap2*.fasta)
+hap1=($path2fastas/*.p_ctg.fasta)
 hic_R1=($path2hic_reads/*R1.fastq.gz)
 hic_R2=($path2hic_reads/*R2.fastq.gz)
 
