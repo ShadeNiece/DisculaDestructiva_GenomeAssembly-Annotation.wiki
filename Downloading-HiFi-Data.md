@@ -385,12 +385,11 @@ hic_R2=($path2hic_reads/*R2.fastq.gz)
 # Establish arguments for juicer proper
 project_dir=($(pwd))
 hap1_juicer=($(basename $hap1))
-hap2_juicer=($(basename $hap2))
 base_hap1_juicer=($(basename $hap1 | sed 's/.fasta//'))
 base_hap2_juicer=($(basename $hap2 | sed 's/.fasta//'))
 
 ## Add juicer to path
-#export PATH=$PATH:/pickett_flora/software/juicer-1.6/CPU/juicer.sh
+#export PATH=$PATH:/pickett_centaur/software/juicer-1.6/CPU/juicer.sh
 
 # Load dependencies: BWA & Java
 spack load bwa
@@ -403,15 +402,14 @@ mkdir fastq
 
 # Link Juicer scripts and executable
 ## The following have already been performed on Flora.
-# ln -s /pickett_flora/software/juicer-1.6/CPU scripts
-# wget https://s3.amazonaws.com/hicfiles.tc4ga.com/public/juicer/juicer_tools_1.22.01.jar
-# mv juicer_tools_1.22.01.jar scripts/common/
-# ln -s juicer_tools_1.22.01.jar juicer_tools.jar
+ln -s /pickett_flora/software/juicer-1.6/CPU scripts
+wget https://s3.amazonaws.com/hicfiles.tc4ga.com/public/juicer/juicer_tools_1.22.01.jar
+mv juicer_tools_1.22.01.jar scripts/common/
+ln -s juicer_tools_1.22.01.jar juicer_tools.jar
 
 # Link files to their respective directories.
 ## Assmeblies go in restriction_sites directory
 ln -s $hap1 references
-ln -s $hap2 references
 
 ## HiC reads go in the fastq directory.
 ln -s $hic_R1 fastq
@@ -433,12 +431,12 @@ fi
 ##################
 
 # 01. Identify restriction sites
-#for fasta in references/*fasta
-#do
-#       base=$(basename $fasta | sed 's/.fasta//')
-#       echo "Executed command: python3 /pickett_flora/software/juicer-1.6/misc/generate_site_positions.py DpnII $base $fasta"
-#       python3 /pickett_flora/software/juicer-1.6/misc/generate_site_positions.py DpnII restriction_sites/$base $fasta
-#done
+for fasta in references/*fasta
+do
+       base=$(basename $fasta | sed 's/.fasta//')
+       echo "Executed command: python3 /pickett_flora/software/juicer-1.6/misc/generate_site_positions.py DpnII $base $fasta"
+       python3 /pickett_flora/software/juicer-1.6/misc/generate_site_positions.py DpnII restriction_sites/$base $fasta
+done
 
 # 02 Estimate chromosome sizes
 for file in restriction_sites/*DpnII.txt
@@ -461,22 +459,6 @@ done
 mv aligned hap1_aligned
 
 # Run juicer clean-up scripts
-./scripts/common/cleanup.sh
-
-# 04. Juicer - Hap2
-/pickett_flora/software/juicer-1.6/CPU/juicer.sh \
-    -g $base_hap2_juicer \
-    -t 20 \
-    -d $project_dir \
-    -D $project_dir \
-    -z references/$hap2_juicer \
-    -p restriction_sites/$base_hap2_juicer\_DpnII.chrom.size \
-    -y restriction_sites/$base_hap2_juicer\_DpnII.txt \
-    >& $base_hap2_juicer.juicer.out && \
-# Rename aligned directory
-mv aligned hap2_aligned
-
-# Run juicer clean-up scripts - the following script is a faster, modded version made by Meg.
 ./scripts/common/cleanup.sh
 ```
 
