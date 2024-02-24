@@ -194,11 +194,11 @@ nano run_busco.qsh
 #!/bin/bash
 #SBATCH --job-name=run_busco
 #SBATCH --nodes=1
-#SBATCH --ntasks=10
+#SBATCH --ntasks=40
 #SBATCH --mem=10G
 #SBATCH -A ACF-UTK0032
-#SBATCH --partition=campus
-#SBATCH --qos=campus
+#SBATCH --partition=condo-ut-genomics
+#SBATCH --qos=genomics
 #SBATCH --time=1:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
@@ -211,6 +211,6 @@ busco \
         -i dd_as111_assembly.hic.p_ctg.fa \
         -m genome \
         -l sordariomycetes_odb10 \
-        -c 10 \
+        -c 40 \
         --out dd_as111_assembly.hic.p_ctg.BUSCO
 ```
