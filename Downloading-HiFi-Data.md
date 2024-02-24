@@ -280,6 +280,14 @@ sbatch run_minimap2mito.qsh
 ```
 
 5. Use Meg's python script to pull out contigs with >90% coverage from the PAF alignments
+
+Conda install python and pandas
+```
+conda -n python -c bioconda python=3.9
+conda activate python
+conda install pandas
+```
+
 ```
 nano run_find_scaffolds_by_paf_coverage.qsh
 ```
@@ -296,6 +304,9 @@ nano run_find_scaffolds_by_paf_coverage.qsh
 #SBATCH --time=1:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate python
 
 python3 find_scaffolds_by_paf_coverage.py dd_as111_assembly.hic.p_ctg.mt_alignments.paf > dd_as111_assembly.hic.p_ctg.mt_list.txt
 ```
