@@ -127,6 +127,22 @@ conda create -n bbmap -c bioconda bbmap
 
 2. Convert gfa to fasta and run bbmap
 ```
+#!/bin/bash
+#SBATCH --job-name=run_gfa2fast_bbmap_stats
+#SBATCH --nodes=1
+#SBATCH --ntasks=10
+#SBATCH --mem=10G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=1:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+
+conda activate bbmap
+
 # convert gfa to fasta - primary contigs
 awk '/^S/{print ">"$2;print $3}' \
 dd_as111_assembly.hic.p_ctg.gfa \
@@ -152,10 +168,6 @@ in=dd_as111_assembly.hic.p_ctg.fa \
 /nfs/home/lwy647/.conda/envs/bbmap/bin/stats.sh -Xmx20g \
 in=dd_as111_assembly.hic.hap1.p_ctg.fa \
 > dd_as111_assembly.hic.hap1.p_ctg.stats.txt
-
-/nfs/home/lwy647/.conda/envs/bbmap/bin/stats.sh -Xmx20g \
-in=dd_as111_assembly.hic.hap2.p_ctg.fa \
-> dd_as111_assembly.hic.hap2.p_ctg.stats.txt
 ```
 
 ## 7. BUSCO
@@ -167,11 +179,38 @@ Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/
 ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/03_hifiasm/dd_as111_assembly.hic.p_ctg.fa .
 ```
 
-2. Run BUSCO with 
+2. Conda install BUSCO
+```
+conda create -n busco -c bioconda busco
+```
+
+
+3. Run BUSCO with 
 ```
 nano run_busco.qsh
 ```
 
 ```
+#!/bin/bash
+#SBATCH --job-name=run_busco
+#SBATCH --nodes=1
+#SBATCH --ntasks=10
+#SBATCH --mem=10G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=1:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
 
+eval "$(conda shell.bash hook)"
+
+conda activate busco
+
+busco \
+        -i dd_as111_assembly.hic.p_ctg.fa \
+        -m genome \
+        -l sordariomycetes_odb10 \
+        -c 10 \
+        --out dd_as111_assembly.hic.p_ctg.BUSCO
 ```
