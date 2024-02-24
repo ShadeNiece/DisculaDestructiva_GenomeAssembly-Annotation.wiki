@@ -402,7 +402,7 @@ mkdir fastq
 
 # Link Juicer scripts and executable
 ## The following have already been performed on Flora.
-ln -s /pickett_flora/software/juicer-1.6/CPU scripts
+ln -s /pickett_centaur/software/juicer-1.6/CPU scripts
 wget https://s3.amazonaws.com/hicfiles.tc4ga.com/public/juicer/juicer_tools_1.22.01.jar
 mv juicer_tools_1.22.01.jar scripts/common/
 ln -s juicer_tools_1.22.01.jar juicer_tools.jar
