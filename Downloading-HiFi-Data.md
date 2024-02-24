@@ -225,3 +225,56 @@ busco \
     |226    Missing BUSCOs (M)                         |
     |3817    Total BUSCO groups searched               |
     ---------------------------------------------------
+
+## 8. Removing mitochondrial sequences
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/05_remove_mitochondria`
+
+1. Download the most related and complete mitochondrial genome from NCBI. As of 2/24/2024, the closest one to Discula destructiva is [Chrysoporthe puriensis isolate CMW54409 (GenBank: CP064901.1)](https://www.ncbi.nlm.nih.gov/nuccore/CP064901.1).
+
+2. Link the primary assembly
+```
+ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/03_hifiasm/dd_as111_assembly.hic.p_ctg.fa .
+```
+
+3. Conda install minimap
+```
+conda create -n minimap -c bioconda minimap
+```
+
+4. Use minimap2 to align to the primary genome assembly to the mitochondrial assembly and remove mitochondrial derived sequences
+```
+nano run_minimap2mito.qsh
+```
+
+```
+#!/bin/bash
+#SBATCH --job-name=run_minimap2mito
+#SBATCH --nodes=1
+#SBATCH --ntasks=10
+#SBATCH --mem=10G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=condo-ut-genomics
+#SBATCH --qos=genomics
+#SBATCH --time=1:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate minimap2
+
+mitochondrial_genome=(Chrysoporthe_puriensis_mito.fasta)
+primary_in=(dd_as111_assembly.hic.p_ctg.fa)
+primary_mt_out=$(basename $primary_in | sed 's/.fa/.mt_alignments.paf/')
+
+# Mitochondrial alignments
+minimap2 \
+        -t 10 \
+        -x asm5 \
+        $primary_in \
+        $mitochondrial_genomee \
+        > $primary_mt_out
+```
+
+```
+sbatch run_minimap2mito.qsh
+```
