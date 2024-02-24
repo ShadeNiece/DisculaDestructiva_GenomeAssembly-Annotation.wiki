@@ -145,15 +145,15 @@ dd_as111_assembly.hic.hap2.p_ctg.gfa \
 
 # get stats
 
-/pickett_flora/software/bbmap/stats.sh -Xmx20g \
+/nfs/home/lwy647/.conda/envs/bbmap/bin/stats.sh -Xmx20g \
 in=dd_as111_assembly.hic.p_ctg.fa \
 > dd_as111_assembly.hic.p_ctg.stats.txt
 
-/pickett_flora/software/bbmap/stats.sh -Xmx20g \
+/nfs/home/lwy647/.conda/envs/bbmap/bin/stats.sh -Xmx20g \
 in=dd_as111_assembly.hic.hap1.p_ctg.fa \
 > dd_as111_assembly.hic.hap1.p_ctg.stats.txt
 
-/pickett_flora/software/bbmap/stats.sh -Xmx20g \
+/nfs/home/lwy647/.conda/envs/bbmap/bin/stats.sh -Xmx20g \
 in=dd_as111_assembly.hic.hap2.p_ctg.fa \
 > dd_as111_assembly.hic.hap2.p_ctg.stats.txt
 ```
