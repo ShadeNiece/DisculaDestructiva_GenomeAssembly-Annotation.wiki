@@ -95,8 +95,6 @@ nano run_hifiasm.qsh
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
 
-
-
 hifi_reads=m84046_240216_233301_s2.hifi_reads.unassigned.fastq.gz
 hic_r1=23ddas111_1327065_S3HiC_R1.fastq.gz
 hic_r2=23ddas111_1327065_S3HiC_R2.fastq.gz
