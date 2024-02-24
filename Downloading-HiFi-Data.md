@@ -311,7 +311,173 @@ conda activate python
 python3 find_scaffolds_by_paf_coverage.py dd_as111_assembly.hic.p_ctg.mt_alignments.paf > dd_as111_assembly.hic.p_ctg.mt_list.txt
 ```
 
+Python script:
+```
+nano find_scaffolds_by_paf_coverage.py
+```
+
+```
+import re, sys, getopt
+import pandas as pd
+
+##---------------------------------------------------------------------
+##--- MAIN BODY -----
+##---------------------------------------------------------------------
+paf_file = str(sys.argv[1])
+percent_cov = .90
+
+paf_df = pd.read_csv(paf_file, sep='\t')
+paf_df.columns = ['query','qlen','qstart','qend','strand','target','targetlen','targetstart','targetend','matches','alnlen','mqual','a1','a2','a3','a4','a5','a6']
+paf_df_reduced = paf_df[['query','qlen','alnlen']]
+
+#print(paf_df_reduced)
+
+for name, group in paf_df_reduced.groupby('query'):
+    qlen = group.iat[0,1]
+    alnsum = group['alnlen'].sum()
+    #print(name)
+    #print(group)
+    #print(qlen)
+    #print(alnsum)
+    #print('\n')
+    if float(alnsum) > float(qlen * percent_cov):
+        print(name+"\t"+str(qlen)+"\t"+str(alnsum))
+```
+
 Nothing was being pulled out, and I think it's because I have low coverage so the script isn't working how it should. I'm going to stop here with pulling the mitochondrial sequences and maybe try another reference too just to make sure. I'm moving onto Juicer for now.
 
 
-## 9. Juicer
+## 9. Juicer: Hi-C contacts
+I am going to be moving from ISAAC-NG to Centaur because Juicer is already installed there, and Juicer is not the easiest thing to install to begin with.
+Directory in Centaur:`/pickett_centaur/project/lwy647/discula_genome_assembly/analysis/01_juicer`
+
+I'm going to be using the [wrapper](https://github.com/statonlab/StatonLabDocs/wiki/Testing-Ash-HiFi-Assemblies-(Novogene-Data-%E2%80%90-1.19.23)) that Zane Smith created for Juicer and adapting it for use on Centaur. The script requires that your assemblies have the ".fasta" suffix and that your HiC reads have the "R1.fastq.gz" and "R2.fastq.gz" suffixes.
+
+```
+nano run_juicer.sh
+```
+
+```
+# This script assumes your assemblies are in fasta format and have the ".fasta" extension. If you are using the ".fa" extension, either rename your files
+# or replace your file extensions in the scripts below.
+
+##################
+##### Set-Up #####
+##################
+
+##########################################################################################################################################
+# Enter your paths **not including file names** in the empty parantheses below. Also, **do not** include a trailing slash.
+# Example:
+#path2fastas=(/pickett_flora/projects/ash_longread_genomes/hifi_assemblies/hifi_novogene_12.2023/analysis/08_remove_mitochondria)
+
+# Enter path to fasta assemblies here.
+path2fastas=(/pickett_flora/projects/ash_longread_genomes/hifi_assemblies/hifi_novogene_12.2023/analysis/08_remove_mitochondria)
+# Enter path to raw hic reads here.
+path2hic_reads=(/pickett_flora/projects/ash_longread_genomes/raw_data/raw_data_phase_HiC_12.2023/am-46_1238562/Hi-C)
+
+###########################################################################################################################################
+
+# Establish filepathing (no action required)
+hap1=($path2fastas/*hap1*.fasta)
+hap2=($path2fastas/*hap2*.fasta)
+hic_R1=($path2hic_reads/*R1.fastq.gz)
+hic_R2=($path2hic_reads/*R2.fastq.gz)
+
+# Establish arguments for juicer proper
+project_dir=($(pwd))
+hap1_juicer=($(basename $hap1))
+hap2_juicer=($(basename $hap2))
+base_hap1_juicer=($(basename $hap1 | sed 's/.fasta//'))
+base_hap2_juicer=($(basename $hap2 | sed 's/.fasta//'))
+
+## Add juicer to path
+#export PATH=$PATH:/pickett_flora/software/juicer-1.6/CPU/juicer.sh
+
+# Load dependencies: BWA & Java
+spack load bwa
+spack load /wgx2dcw
+
+# Create directory structure
+mkdir references
+mkdir restriction_sites
+mkdir fastq
+
+# Link Juicer scripts and executable
+## The following have already been performed on Flora.
+# ln -s /pickett_flora/software/juicer-1.6/CPU scripts
+# wget https://s3.amazonaws.com/hicfiles.tc4ga.com/public/juicer/juicer_tools_1.22.01.jar
+# mv juicer_tools_1.22.01.jar scripts/common/
+# ln -s juicer_tools_1.22.01.jar juicer_tools.jar
+
+# Link files to their respective directories.
+## Assmeblies go in restriction_sites directory
+ln -s $hap1 references
+ln -s $hap2 references
+
+## HiC reads go in the fastq directory.
+ln -s $hic_R1 fastq
+ln -s $hic_R2 fastq
+
+# Index assemblies
+if [ -e "$project_dir/references/$hap1_juicer.amb" ]
+then
+        echo "Indexes found. Skipping to restriction site identification."
+else
+        for fasta in references/*fasta
+        do
+                bwa index $fasta
+        done
+fi
+
+##################
+#### Workflow ####
+##################
+
+# 01. Identify restriction sites
+#for fasta in references/*fasta
+#do
+#       base=$(basename $fasta | sed 's/.fasta//')
+#       echo "Executed command: python3 /pickett_flora/software/juicer-1.6/misc/generate_site_positions.py DpnII $base $fasta"
+#       python3 /pickett_flora/software/juicer-1.6/misc/generate_site_positions.py DpnII restriction_sites/$base $fasta
+#done
+
+# 02 Estimate chromosome sizes
+for file in restriction_sites/*DpnII.txt
+do
+        base=$(basename $file | sed 's/.txt//')
+        awk 'BEGIN{OFS="\t"}{print $1, $NF}' $file > restriction_sites/$base.chrom.size
+done
+
+# 03. Juicer - Hap1
+/pickett_flora/software/juicer-1.6/CPU/juicer.sh \
+    -g $base_hap1_juicer \
+    -t 20 \
+    -d $project_dir \
+    -D $project_dir \
+    -z references/$hap1_juicer \
+    -p restriction_sites/$base_hap1_juicer\_DpnII.chrom.size \
+    -y restriction_sites/$base_hap1_juicer\_DpnII.txt \
+    >& $base_hap1_juicer.juicer.out && \
+# Rename aligned directory in preparation for hap2
+mv aligned hap1_aligned
+
+# Run juicer clean-up scripts
+./scripts/common/cleanup.sh
+
+# 04. Juicer - Hap2
+/pickett_flora/software/juicer-1.6/CPU/juicer.sh \
+    -g $base_hap2_juicer \
+    -t 20 \
+    -d $project_dir \
+    -D $project_dir \
+    -z references/$hap2_juicer \
+    -p restriction_sites/$base_hap2_juicer\_DpnII.chrom.size \
+    -y restriction_sites/$base_hap2_juicer\_DpnII.txt \
+    >& $base_hap2_juicer.juicer.out && \
+# Rename aligned directory
+mv aligned hap2_aligned
+
+# Run juicer clean-up scripts - the following script is a faster, modded version made by Meg.
+./scripts/common/cleanup.sh
+```
+
