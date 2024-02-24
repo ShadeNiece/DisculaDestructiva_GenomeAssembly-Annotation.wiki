@@ -310,3 +310,8 @@ conda activate python
 
 python3 find_scaffolds_by_paf_coverage.py dd_as111_assembly.hic.p_ctg.mt_alignments.paf > dd_as111_assembly.hic.p_ctg.mt_list.txt
 ```
+
+Nothing was being pulled out, and I think it's because I have low coverage so the script isn't working how it should. I'm going to stop here with pulling the mitochondrial sequences and maybe try another reference too just to make sure. I'm moving onto Juicer for now.
+
+
+## 9. Juicer
