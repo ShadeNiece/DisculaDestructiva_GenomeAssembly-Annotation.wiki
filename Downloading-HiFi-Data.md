@@ -418,11 +418,11 @@ ln -s $hic_R2 fastq
 # Index assemblies
 if [ -e "$project_dir/references/$hap1_juicer.amb" ]
 then
-        echo "Indexes found. Skipping to restriction site identification."
+    	echo "Indexes found. Skipping to restriction site identification."
 else
-        for fasta in references/*fasta
+    	for fasta in references/*fasta
         do
-                bwa index $fasta
+          	bwa index $fasta
         done
 fi
 
@@ -435,18 +435,18 @@ for fasta in references/*fasta
 do
        base=$(basename $fasta | sed 's/.fasta//')
        echo "Executed command: python3 /pickett_flora/software/juicer-1.6/misc/generate_site_positions.py DpnII $base $fasta"
-       python3 /pickett_flora/software/juicer-1.6/misc/generate_site_positions.py DpnII restriction_sites/$base $fasta
+       python3 /pickett_centaur/software/juicer-1.6/misc/generate_site_positions.py DpnII restriction_sites/$base $fasta
 done
 
 # 02 Estimate chromosome sizes
 for file in restriction_sites/*DpnII.txt
 do
-        base=$(basename $file | sed 's/.txt//')
+  	base=$(basename $file | sed 's/.txt//')
         awk 'BEGIN{OFS="\t"}{print $1, $NF}' $file > restriction_sites/$base.chrom.size
 done
 
 # 03. Juicer - Hap1
-/pickett_flora/software/juicer-1.6/CPU/juicer.sh \
+/pickett_centaur/software/juicer-1.6/CPU/juicer.sh \
     -g $base_hap1_juicer \
     -t 20 \
     -d $project_dir \
@@ -467,7 +467,7 @@ bash run_juicer.sh
 ```
 
 ## 10. 3D-DNA: 3D Structuring
-Directory: ``
+Directory: `/pickett_centaur/project/lwy647/discula_genome_assembly/analysis/02_3d-dna`
 Documentation: [https://github.com/aidenlab/3d-dna](https://github.com/aidenlab/3d-dna)
 
 1. Rename the merged_nodups.txt files from juicer to avoid overwriting them, then change back to the 3D-DNA directory. Renaming is more important if you have more than one haplotype (I don't), but I'm including this in case it's of use in the future.
