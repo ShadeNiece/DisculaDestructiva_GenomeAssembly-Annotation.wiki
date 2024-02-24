@@ -278,3 +278,24 @@ minimap2 \
 ```
 sbatch run_minimap2mito.qsh
 ```
+
+5. Use Meg's python script to pull out contigs with >90% coverage from the PAF alignments
+```
+nano run_find_scaffolds_by_paf_coverage.qsh
+```
+
+```
+#!/bin/bash
+#SBATCH --job-name=run_minimap2mito
+#SBATCH --nodes=1
+#SBATCH --ntasks=10
+#SBATCH --mem=10G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=condo-ut-genomics
+#SBATCH --qos=genomics
+#SBATCH --time=1:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+python3 find_scaffolds_by_paf_coverage.py dd_as111_assembly.hic.p_ctg.mt_alignments.paf > dd_as111_assembly.hic.p_ctg.mt_list.txt
+```
