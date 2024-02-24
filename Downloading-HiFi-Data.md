@@ -157,3 +157,21 @@ in=dd_as111_assembly.hic.hap1.p_ctg.fa \
 in=dd_as111_assembly.hic.hap2.p_ctg.fa \
 > dd_as111_assembly.hic.hap2.p_ctg.stats.txt
 ```
+
+## 7. BUSCO
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/04_busco`
+
+
+1. Link fasta file from primary assembly
+```
+ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/03_hifiasm/dd_as111_assembly.hic.p_ctg.fa .
+```
+
+2. Run BUSCO with 
+```
+nano run_busco.qsh
+```
+
+```
+
+```
