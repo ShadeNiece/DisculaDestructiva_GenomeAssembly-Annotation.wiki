@@ -389,7 +389,7 @@ base_hap1_juicer=($(basename $hap1 | sed 's/.fasta//'))
 base_hap2_juicer=($(basename $hap2 | sed 's/.fasta//'))
 
 ## Add juicer to path
-#export PATH=$PATH:/pickett_centaur/software/juicer-1.6/CPU/juicer.sh
+export PATH=$PATH:/pickett_centaur/software/juicer-1.6/CPU/juicer.sh
 
 # Load dependencies: BWA & Java
 spack load bwa
