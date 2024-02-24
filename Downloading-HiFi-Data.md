@@ -214,3 +214,14 @@ busco \
         -c 40 \
         --out dd_as111_assembly.hic.p_ctg.BUSCO
 ```
+    ---------------------------------------------------
+    |Results from dataset sordariomycetes_odb10        |
+    ---------------------------------------------------
+    |C:92.3%[S:92.0%,D:0.3%],F:1.9%,M:5.8%,n:3817      |
+    |3520    Complete BUSCOs (C)         	       |
+    |3510    Complete and single-copy BUSCOs (S)       |
+    |10    Complete and duplicated BUSCOs (D)          |
+    |71    Fragmented BUSCOs (F)                       |
+    |226    Missing BUSCOs (M)                         |
+    |3817    Total BUSCO groups searched               |
+    ---------------------------------------------------
