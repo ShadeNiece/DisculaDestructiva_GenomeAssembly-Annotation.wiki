@@ -113,3 +113,43 @@ echo "HiC Read 2: $hic_r2"
         --h2 $hic_r2 \
         $hifi_reads \
         >& hifiasm_dd_as111.log
+```
+* .hic.p_ctg.gfa: assembly graph of primary contigs
+* .hic.hap1.p_ctg.gfa: fully phased contig graph of haplotype1 where each contig is fully phased
+* .hic.hap2.p_ctg.gfa: fully phased contig graph of haplotype2 where each contig is fully phased
+* I should have specified haploid, but hifiasm combines haplotypes anyways so I'm just going to look at this output and re-run later with the haploid flag
+
+## 6. Convert gfa to fasta
+```
+# convert gfa to fasta - primary contigs
+awk '/^S/{print ">"$2;print $3}' \
+FA-AM46-male-version-T-A.hic.p_ctg.gfa \
+> FA-AM46-male-version-T-A.hic.p_ctg.fa
+
+# convert gfa to fasta - primary haplotype
+awk '/^S/{print ">"$2;print $3}' \
+FA-AM46-male-version-T-A.hic.hap1.p_ctg.gfa \
+> FA-AM46-male-version-T-A.hic.hap1.p_ctg.fa
+
+# convert gfa to fasta - alternative haplotype
+awk '/^S/{print ">"$2;print $3}' \
+FA-AM46-male-version-T-A.hic.hap2.p_ctg.gfa \
+> FA-AM46-male-version-T-A.hic.hap2.p_ctg.fa
+
+
+# get stats
+# load java, multiple versions so using token
+spack load /wgx2dcw
+
+/pickett_flora/software/bbmap/stats.sh -Xmx20g \
+in=FA-AM46-male-version-T-A.hic.p_ctg.fa \
+> FA-AM46-male-version-T-A.hic.p_ctg.stats.txt
+
+/pickett_flora/software/bbmap/stats.sh -Xmx20g \
+in=FA-AM46-male-version-T-A.hic.hap1.p_ctg.fa \
+> FA-AM46-male-version-T-A.hic.hap1.p_ctg.stats.txt
+
+/pickett_flora/software/bbmap/stats.sh -Xmx20g \
+in=FA-AM46-male-version-T-A.hic.hap2.p_ctg.fa \
+> FA-AM46-male-version-T-A.hic.hap2.p_ctg.stats.txt
+```
