@@ -119,37 +119,41 @@ echo "HiC Read 2: $hic_r2"
 * .hic.hap2.p_ctg.gfa: fully phased contig graph of haplotype2 where each contig is fully phased
 * I should have specified haploid, but hifiasm combines haplotypes anyways so I'm just going to look at this output and re-run later with the haploid flag
 
-## 6. Convert gfa to fasta
+## 6. Convert gfa to fasta and get stats
+1. Install bbmap
+```
+conda create -n bbmap -c bioconda bbmap
+```
+
+2. Convert gfa to fasta and run bbmap
 ```
 # convert gfa to fasta - primary contigs
 awk '/^S/{print ">"$2;print $3}' \
-FA-AM46-male-version-T-A.hic.p_ctg.gfa \
-> FA-AM46-male-version-T-A.hic.p_ctg.fa
+dd_as111_assembly.hic.p_ctg.gfa \
+> dd_as111_assembly.hic.p_ctg.fa
 
 # convert gfa to fasta - primary haplotype
 awk '/^S/{print ">"$2;print $3}' \
-FA-AM46-male-version-T-A.hic.hap1.p_ctg.gfa \
-> FA-AM46-male-version-T-A.hic.hap1.p_ctg.fa
+dd_as111_assembly.hic.hap1.p_ctg.gfa \
+> dd_as111_assembly.hic.hap1.p_ctg.fa
 
 # convert gfa to fasta - alternative haplotype
 awk '/^S/{print ">"$2;print $3}' \
-FA-AM46-male-version-T-A.hic.hap2.p_ctg.gfa \
-> FA-AM46-male-version-T-A.hic.hap2.p_ctg.fa
+dd_as111_assembly.hic.hap2.p_ctg.gfa \
+> dd_as111_assembly.hic.hap2.p_ctg.fa
 
 
 # get stats
-# load java, multiple versions so using token
-spack load /wgx2dcw
 
 /pickett_flora/software/bbmap/stats.sh -Xmx20g \
-in=FA-AM46-male-version-T-A.hic.p_ctg.fa \
-> FA-AM46-male-version-T-A.hic.p_ctg.stats.txt
+in=dd_as111_assembly.hic.p_ctg.fa \
+> dd_as111_assembly.hic.p_ctg.stats.txt
 
 /pickett_flora/software/bbmap/stats.sh -Xmx20g \
-in=FA-AM46-male-version-T-A.hic.hap1.p_ctg.fa \
-> FA-AM46-male-version-T-A.hic.hap1.p_ctg.stats.txt
+in=dd_as111_assembly.hic.hap1.p_ctg.fa \
+> dd_as111_assembly.hic.hap1.p_ctg.stats.txt
 
 /pickett_flora/software/bbmap/stats.sh -Xmx20g \
-in=FA-AM46-male-version-T-A.hic.hap2.p_ctg.fa \
-> FA-AM46-male-version-T-A.hic.hap2.p_ctg.stats.txt
+in=dd_as111_assembly.hic.hap2.p_ctg.fa \
+> dd_as111_assembly.hic.hap2.p_ctg.stats.txt
 ```
