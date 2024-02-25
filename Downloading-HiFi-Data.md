@@ -513,5 +513,5 @@ bash /pickett_centaur/software/3d-dna/run-asm-pipeline.sh \
 run_3D-DNA.sh
 ```
 
-4. Copy the final.hic and final.assembly files (from both haplotypes if applicable) to your local computer and visualized them in Juicebox.
-* comments: 
+4. Copy the final.hic and final.assembly files (from both haplotypes if applicable) to your local computer and visualize them in Juicebox.
+* The Jukebox desktop application can be downloaded [here](https://github.com/aidenlab/Juicebox/wiki/Download)
