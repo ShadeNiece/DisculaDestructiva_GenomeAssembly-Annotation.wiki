@@ -353,6 +353,9 @@ Directory in Centaur:`/pickett_centaur/project/lwy647/discula_genome_assembly/an
 
 I'm going to be using the [wrapper](https://github.com/statonlab/StatonLabDocs/wiki/Testing-Ash-HiFi-Assemblies-(Novogene-Data-%E2%80%90-1.19.23)) that Zane Smith created for Juicer and adapting it for use on Centaur. The script requires that your assemblies have the ".fasta" suffix and that your HiC reads have the "R1.fastq.gz" and "R2.fastq.gz" suffixes.
 
+
+ (don't forget to make a screen session)
+
 ```
 nano run_juicer.sh
 ```
@@ -483,7 +486,7 @@ ln -s /pickett_centaur/project/lwy647/discula_genome_assembly/analysis/01_juicer
 cp /pickett_centaur/project/lwy647/discula_genome_assembly/analysis/01_juicer/aligned/*merged_nodups.txt .
 ```
 
-3. Run 3D-DNA using Beant's parameters
+3. Run 3D-DNA using Beant's parameters (don't forget to make a screen session)
 ```
 nano run_3D-DNA.sh
 ```
