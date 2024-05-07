@@ -14,7 +14,7 @@ git clone https://github.com/chhylp123/hifiasm
 cd hifiasm && make
 ```
 
-## Run PBTK (PacBio Toolkit): bam2fastq
+## PBTK (PacBio Toolkit): bam2fastq
 * Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/01_pbtk_bam2fastq`
 * Documentation: [https://github.com/PacificBiosciences/pbtk](https://github.com/PacificBiosciences/pbtk)
 * We want to convert the bam we received from UW to a fastq that can be used as input for hifiasm
