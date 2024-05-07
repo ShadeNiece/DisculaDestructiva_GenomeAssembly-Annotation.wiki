@@ -19,19 +19,19 @@ cd hifiasm && make
 * Documentation: [https://github.com/PacificBiosciences/pbtk](https://github.com/PacificBiosciences/pbtk)
 * We want to convert the bam we received from UW to a fastq that can be used as input for hifiasm
 
-1. Link raw bam and the index file to current directory
+### 1. Link raw bam and the index file to current directory
 ```
 ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/raw_data/dd_hifi_raw/HiFiRun_Improved_May2024/Discula_ps.SN.HFSS/r84046_20240503_231430_1_C01/hifi_reads/m84046_240504_032440_s3.hifi_reads.bc2024.bam .
 
 ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/raw_data/dd_hifi_raw/HiFiRun_Improved_May2024/Discula_ps.SN.HFSS/r84046_20240503_231430_1_C01/hifi_reads/m84046_240504_032440_s3.hifi_reads.bc2024.bam.pbi .
 ```
 
-2. Conda install PBTK
+### 2. Conda install PBTK
 ```
 conda create -n pbtk -c bioconda pbtk
 ```
 
-3. Run PBTK
+### 3. Run PBTK
 ```
 nano run_pbtk_bam2fastq.qsh
 ```
