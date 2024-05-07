@@ -3,6 +3,14 @@
 * Path to improved HiFi run in ISAAC-NG: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/raw_data/dd_hifi_raw/HiFiRun_Improved_May2024/Discula_ps.SN.HFSS/r84046_20240503_231430_1_C01/hifi_reads`
 * Long story short, the Revio malfunctioned during my first HiFi run from Feb 2024, and we were only able to generate a total of 327 Mbp instead of the expected 75-90 Gbp of data. UW offered to redo QC, library prep, and sequencing for free, so they redid the HiFi run in May 2024. This new run generated 93.51 Gbp of data. 
 
+
+## Verify data transfer
+```
+wc -l checksums.md5
+# you can also do this to make sure hexadecimal codes match between the checksums.md5 file and the actual file
+md5sum -c checksums.md5
+```
+
 ## 1. Download data
 I downloaded my raw HiFi data to the above directory in ISAAC-NG using Globus.
 
