@@ -4,17 +4,10 @@
 * Long story short, the Revio malfunctioned during my first HiFi run from Feb 2024, and we were only able to generate a total of 327 Mbp instead of the expected 75-90 Gbp of data. UW offered to redo QC, library prep, and sequencing for free, so they redid the HiFi run in May 2024. This new run generated 93.51 Gbp of data. 
 
 
-## Verify data transfer
-```
-wc -l checksums.md5
-# you can also do this to make sure hexadecimal codes match between the checksums.md5 file and the actual file
-md5sum -c checksums.md5
-```
-
-## 1. Download data
+## Download data
 I downloaded my raw HiFi data to the above directory in ISAAC-NG using Globus.
 
-## 2. Install hifiasm
+## Install hifiasm
 I followed the installation documentation on the [hifiasm GitHub](https://github.com/chhylp123/hifiasm)
 ```
 cd /lustre/isaac/proj/UTK0032/sniece/software
@@ -22,7 +15,7 @@ git clone https://github.com/chhylp123/hifiasm
 cd hifiasm && make
 ```
 
-## 3. PBTK (PacBio Toolkit): bam2fastq
+## Run PBTK (PacBio Toolkit): bam2fastq
 * Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/01_pbtk_bam2fastq`
 * Documentation: [https://github.com/PacificBiosciences/pbtk](https://github.com/PacificBiosciences/pbtk)
 * We want to convert the bam we received from UW to a fastq that can be used as input for hifiasm
@@ -30,6 +23,8 @@ cd hifiasm && make
 1. Link raw bam to current directory
 ```
 ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/raw_data/dd_hifi_raw/23_DD_AS1112.SN/r84046_20240216_212323_1_B01/hifi_reads/*.unassigned* .
+
+ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/raw_data/dd_hifi_raw/HiFiRun_Improved_May2024/Discula_ps.SN.HFSS/r84046_20240503_231430_1_C01/hifi_reads/* .
 ```
 
 2. Conda install PBTK
