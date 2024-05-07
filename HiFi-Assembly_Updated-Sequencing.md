@@ -56,7 +56,7 @@ conda activate pbtk
 for file in *bam
 do
         outfile=$(basename $file | sed 's/.bam//')
-        bam2fastq -o $outfile $file
+        bam2fastq -o $outfile $file &> log.txt
 done
 ```
 
