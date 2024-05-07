@@ -43,9 +43,9 @@ nano run_pbtk_bam2fastq.qsh
 #SBATCH --ntasks=10
 #SBATCH --mem=10G
 #SBATCH -A ACF-UTK0032
-#SBATCH --partition=campus
-#SBATCH --qos=campus
-#SBATCH --time=1:00:00
+#SBATCH --partition=condo-ut-genomics
+#SBATCH --qos=genomics
+#SBATCH --time=144:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
 
