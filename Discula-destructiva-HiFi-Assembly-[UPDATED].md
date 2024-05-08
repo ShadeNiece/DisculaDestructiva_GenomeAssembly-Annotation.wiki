@@ -19,19 +19,19 @@ cd hifiasm && make
 * Documentation: [https://github.com/PacificBiosciences/pbtk](https://github.com/PacificBiosciences/pbtk)
 * We want to convert the bam we received from UW to a fastq that can be used as input for hifiasm
 
-### 1. Link raw bam and the index file to current directory
+1. Link raw bam and the index file to current directory
 ```
 ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/raw_data/dd_hifi_raw/HiFiRun_Improved_May2024/Discula_ps.SN.HFSS/r84046_20240503_231430_1_C01/hifi_reads/m84046_240504_032440_s3.hifi_reads.bc2024.bam .
 
 ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/raw_data/dd_hifi_raw/HiFiRun_Improved_May2024/Discula_ps.SN.HFSS/r84046_20240503_231430_1_C01/hifi_reads/m84046_240504_032440_s3.hifi_reads.bc2024.bam.pbi .
 ```
 
-### 2. Conda install PBTK
+2. Conda install PBTK
 ```
 conda create -n pbtk -c bioconda pbtk
 ```
 
-### 3. Run PBTK
+3. Run PBTK
 ```
 nano run_pbtk_bam2fastq.qsh
 ```
@@ -112,13 +112,13 @@ sbatch run_longqc.qsh
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/03_hifiasm`
 Documentation: [https://github.com/chhylp123/hifiasm](https://github.com/chhylp123/hifiasm)
 
-### 1. Link the HiFi and Hi-C fastq files
+1. Link the HiFi and Hi-C fastq files
 ```
 ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/01_pbtk_bam2fastq/m84046_240504_032440_s3.hifi_reads.bc2024.fastq.gz .
 ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/raw_data/dd_hic_raw/*.fastq.gz .
 ```
 
-### 2. Run hifiasm
+2. Run hifiasm
 ```
 nano run_hifiasm.qsh
 ```
@@ -154,6 +154,9 @@ echo "HiC Read 2: $hic_r2"
         $hifi_reads \
         >& hifiasm_dd_as111.log
 ```
+```
+sbatch run_hifiasm.qsh
+```
 * `-o`: output file name
 * `-t`: threads
 * `--hg-size`: estimated haploid genome size used for inferring read coverage--used to get accurate homozygous read coverage during error correction
@@ -161,6 +164,19 @@ echo "HiC Read 2: $hic_r2"
 * `.hic.hap1.p_ctg.gfa`: fully phased contig graph of haplotype1 where each contig is fully phased
 * `.hic.hap2.p_ctg.gfa`: fully phased contig graph of haplotype2 where each contig is fully phased
 * I should have specified haploid, but hifiasm combines haplotypes anyways so I'm just going to look at this output and re-run later with the haploid flag
+
+Downsampling coverage:
+I had ~2000x coverage with the raw data, so I need to downsample and run hifiasm with different  (30x, 50x, 100x) using seqtk.
+1. Conda install seqtk
+```
+conda create -n seqtk -c bioconda seqtk
+conda activate seqtk
+```
+2. Downsample
+```
+EXAMPLE: seqtk sample -s100 sassafras_samtools_HiFi_reads.fq 1587470 > sassafras_30x_hifi.fq
+```
+
 
 ## Convert gfa to fasta and get stats
 ### 1. Install bbmap
