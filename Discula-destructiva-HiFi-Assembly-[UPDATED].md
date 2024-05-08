@@ -169,8 +169,8 @@ sbatch run_hifiasm.qsh
 * I should have specified haploid, but hifiasm combines haplotypes anyways so I'm just going to look at this output and re-run later with the haploid flag
 
 
-## 03. Hifiasm (Downsampling: 30x)
-Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/03_hifiasm/downsampled_30x`
+## 03. Hifiasm (Downsampling)
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/03_hifiasm`
 
 Hifiasm Documentation: [https://github.com/chhylp123/hifiasm](https://github.com/chhylp123/hifiasm)
 
@@ -184,17 +184,17 @@ conda activate seqtk
 
 2. Run seqtk to downsample
 ```
-nano 01_seqtk_downsample_30x.qsh
+nano run_seqtk-downsample.qsh
 ```
 ```
 #!/bin/bash
 #SBATCH --job-name=run_hifiasm
 #SBATCH --nodes=1
 #SBATCH --ntasks=32
-#SBATCH --mem=50T
+#SBATCH --mem=100G
 #SBATCH -A ACF-UTK0032
-#SBATCH --partition=condo-ut-genomics
-#SBATCH --qos=genomics
+#SBATCH --partition=campus
+#SBATCH --qos=campus
 #SBATCH --time=24:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
@@ -203,17 +203,47 @@ eval "$(conda shell.bash hook)"
 
 conda activate seqtk
 
-for file in *fastq.gz
+fastq=$(ls -1 *hifi*fastq.gz)
+
+for reads in {91078.08, 151796.80, 303593.60}
 do
-        sample -s100 \
-        sassafras_samtools_HiFi_reads.fq \
-        1587470 \
-        > sassafras_30x_hifi.fq 
+  	seqtk \
+               	sample \
+                -s 100 \
+                $fastq \
+                $reads \
+                > discula_$reads.fastq.gz
 done
+
+mv discula_91078.08.fastq.gz dd_as111_30X.fastq.gx
+mv discula_151796.80.fastq.gz dd_as111_50X.fastq.gx
+mv discula_303593.60.fastq.gz dd_as111_100X.fastq.gx
 ```
 ```
-sbatch run_hifiasm.qsh
+sbatch run_seqtk-downsample.qsh
 ```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 3. Run hifiasm with downsampled 30x coverage
 ```
