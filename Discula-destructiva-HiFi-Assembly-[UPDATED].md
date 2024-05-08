@@ -65,7 +65,48 @@ sbatch run_pbtk_bam2fastq.qsh
 ```
 * this will generate a fastq.gz file from your bam file
 
-## LongQC
+## 02. LongQC
+
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/02_longqc`
+
+LongQC GitHub: [https://github.com/yfukasawa/LongQC](https://github.com/yfukasawa/LongQC)
+
+1. Create LongQC environment using Conda.
+```
+conda create -n longqc -c conda-forge numpy=1.21 scipy=1.7 matplotlib=3.5 scikit-learn=1.0 pandas=1.3 jinja2=3.0 h5py=3.6 pysam=0.15 edlib=1.2 python-edlib=1.3
+```
+
+2. Run LongQC
+```
+nano run_longqc.qsh
+```
+
+
+```
+eval "$(conda shell.bash hook)"
+conda activate longqc
+
+for file in *fastq.gz
+do
+        outdir=$(basename $file | sed 's/.fastq.gz/_longQC/')
+        echo "file: $file"
+
+        python LongQC-1.2.0c/longQC.py sampleqc \
+                -x pb-hifi \
+                -p 10 \
+                -d \
+                -o $outdir \
+                $file
+done
+```
+```
+sbatch run_longqc.qsh
+```
+
+
+
+
+
 
 ## Hifiasm
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/03_hifiasm`
