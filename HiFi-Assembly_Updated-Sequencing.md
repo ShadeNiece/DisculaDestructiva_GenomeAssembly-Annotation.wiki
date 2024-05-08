@@ -113,6 +113,9 @@ echo "HiC Read 2: $hic_r2"
         $hifi_reads \
         >& hifiasm_dd_as111.log
 ```
+* `-o`: output file name
+* `-t`: threads
+* `--hg-size`: estimated haploid genome size used for inferring read coverage--used to get accurate homozygous read coverage during error correction
 * `.hic.p_ctg.gfa`: assembly graph of primary contigs
 * `.hic.hap1.p_ctg.gfa`: fully phased contig graph of haplotype1 where each contig is fully phased
 * `.hic.hap2.p_ctg.gfa`: fully phased contig graph of haplotype2 where each contig is fully phased
