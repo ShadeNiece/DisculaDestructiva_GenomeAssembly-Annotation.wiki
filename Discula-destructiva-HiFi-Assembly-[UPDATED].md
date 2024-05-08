@@ -184,7 +184,7 @@ conda activate seqtk
 
 2. Run seqtk to downsample
 ```
-nano run_seqtk-downsample.qsh
+nano 00_run_seqtk-downsample.qsh
 ```
 ```
 #!/bin/bash
@@ -220,34 +220,19 @@ mv discula_151796.fastq.gz dd_as111_50X.fastq.gz
 mv discula_303593.fastq.gz dd_as111_100X.fastq.gz
 ```
 ```
-sbatch run_seqtk-downsample.qsh
+sbatch 00_run_seqtk-downsample.qsh
 ```
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+* For seqtk to run, you need to provide the number of sequences or reads for the desired coverage you want to downsample to.
+* Estimated genome size = 49,000,000 bases
+* Average read length (from QC report) = 16,140 bases
+* Avg read length / genome size -> 49,000,000 bases / 16,140 bases = 3,035.9 reads / 1x coverage
+* (3,035.9 reads / 1x coverage) * 30x = ~91,078 reads
+* (3,035.9 reads / 1x coverage) * 50x = ~ 151796 reads
+* (3,035.9 reads / 1x coverage) * 100x = ~ 303593 reads
 
 3. Run hifiasm with downsampled 30x coverage
 ```
-nano run_hifiasm_30x.qsh
+nano 01_run_hifiasm_30x.qsh
 ```
 
 ```
@@ -255,18 +240,18 @@ nano run_hifiasm_30x.qsh
 #SBATCH --job-name=run_hifiasm
 #SBATCH --nodes=1
 #SBATCH --ntasks=32
-#SBATCH --mem=100T
+#SBATCH --mem=100G
 #SBATCH -A ACF-UTK0032
 #SBATCH --partition=condo-ut-genomics
 #SBATCH --qos=genomics
-#SBATCH --time=144:00:00
+#SBATCH --time=24:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
 
-hifi_reads=m84046_240504_032440_s3.hifi_reads.bc2024.fastq.gz
+hifi_reads=dd_as111_30X.fastq.gz
 hic_r1=23ddas111_1327065_S3HiC_R1.fastq.gz
 hic_r2=23ddas111_1327065_S3HiC_R2.fastq.gz
-outfile=dd_as111_assembly
+outfile=dd_as111_30x_assembly
 
 echo "HiFi Reads: $hifi_reads"
 echo "HiC Read 1: $hic_r1"
@@ -282,7 +267,7 @@ echo "HiC Read 2: $hic_r2"
         >& hifiasm_dd_as111.log
 ```
 ```
-sbatch run_hifiasm.qsh
+sbatch 01_run_hifiasm_30x.qsh
 ```
 
 
