@@ -101,7 +101,6 @@ hic_r2=23ddas111_1327065_S3HiC_R2.fastq.gz
 outfile=dd_as111_assembly
 
 echo "HiFi Reads: $hifi_reads"
-echo "ONT Reads: $ont_reads"
 echo "HiC Read 1: $hic_r1"
 echo "HiC Read 2: $hic_r2"
 
