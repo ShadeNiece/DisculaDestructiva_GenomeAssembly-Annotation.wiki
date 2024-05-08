@@ -264,7 +264,7 @@ echo "HiC Read 2: $hic_r2"
         --h1 $hic_r1 \
         --h2 $hic_r2 \
         $hifi_reads \
-        >& hifiasm_dd_as111.log
+        >& hifiasm_dd_as111_30x.log
 ```
 ```
 sbatch 01_run_hifiasm_30x.qsh
