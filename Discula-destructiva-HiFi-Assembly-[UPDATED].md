@@ -108,9 +108,12 @@ sbatch run_longqc.qsh
 
 
 
-## Hifiasm
+## Hifiasm (NO DOWNSAMPLING)
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/03_hifiasm`
+
 Documentation: [https://github.com/chhylp123/hifiasm](https://github.com/chhylp123/hifiasm)
+
+I had ~2000x coverage with the raw data, so I had to downsample using seqtk and run hifiasm with different coverages (30x, 50x, 100x). All variations of hifiasm with the differing coverage are below.
 
 1. Link the HiFi and Hi-C fastq files
 ```
@@ -165,17 +168,104 @@ sbatch run_hifiasm.qsh
 * `.hic.hap2.p_ctg.gfa`: fully phased contig graph of haplotype2 where each contig is fully phased
 * I should have specified haploid, but hifiasm combines haplotypes anyways so I'm just going to look at this output and re-run later with the haploid flag
 
-Downsampling coverage:
-I had ~2000x coverage with the raw data, so I need to downsample and run hifiasm with different  (30x, 50x, 100x) using seqtk.
-1. Conda install seqtk
+
+## Hifiasm (Downsampling: 30x)
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/03_hifiasm/downsampled_30x`
+
+Hifiasm Documentation: [https://github.com/chhylp123/hifiasm](https://github.com/chhylp123/hifiasm)
+
+seqtk documentation: [https://github.com/lh3/seqtk](https://github.com/lh3/seqtk)
+
+1. Install seqtk
 ```
 conda create -n seqtk -c bioconda seqtk
 conda activate seqtk
 ```
-2. Downsample
+
+2. Run seqtk to downsample
 ```
-EXAMPLE: seqtk sample -s100 sassafras_samtools_HiFi_reads.fq 1587470 > sassafras_30x_hifi.fq
+nano 01_seqtk_downsample_30x.qsh
 ```
+```
+#!/bin/bash
+#SBATCH --job-name=run_hifiasm
+#SBATCH --nodes=1
+#SBATCH --ntasks=32
+#SBATCH --mem=50T
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=condo-ut-genomics
+#SBATCH --qos=genomics
+#SBATCH --time=24:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+         sample -s100 \
+         sassafras_samtools_HiFi_reads.fq \
+         1587470 \
+         > sassafras_30x_hifi.fq
+
+eval "$(conda shell.bash hook)"
+
+conda activate seqtk
+
+for file in *fastq.gz
+do
+        sample -s100 \
+        sassafras_samtools_HiFi_reads.fq \
+        1587470 \
+        > sassafras_30x_hifi.fq 
+done
+```
+```
+sbatch run_hifiasm.qsh
+```
+
+3. Run hifiasm with downsampled 30x coverage
+```
+nano run_hifiasm_30x.qsh
+```
+
+```
+#!/bin/bash
+#SBATCH --job-name=run_hifiasm
+#SBATCH --nodes=1
+#SBATCH --ntasks=32
+#SBATCH --mem=100T
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=condo-ut-genomics
+#SBATCH --qos=genomics
+#SBATCH --time=144:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+hifi_reads=m84046_240504_032440_s3.hifi_reads.bc2024.fastq.gz
+hic_r1=23ddas111_1327065_S3HiC_R1.fastq.gz
+hic_r2=23ddas111_1327065_S3HiC_R2.fastq.gz
+outfile=dd_as111_assembly
+
+echo "HiFi Reads: $hifi_reads"
+echo "HiC Read 1: $hic_r1"
+echo "HiC Read 2: $hic_r2"
+
+/lustre/isaac/proj/UTK0032/sniece/software/hifiasm/hifiasm \
+        -o $outfile \
+        -t 32 \
+        --hg-size 49m  \
+        --h1 $hic_r1 \
+        --h2 $hic_r2 \
+        $hifi_reads \
+        >& hifiasm_dd_as111.log
+```
+```
+sbatch run_hifiasm.qsh
+```
+
+
+
+
+
+
+
 
 
 ## Convert gfa to fasta and get stats
