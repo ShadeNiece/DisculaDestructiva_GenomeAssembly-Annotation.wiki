@@ -78,7 +78,7 @@ ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analys
 ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/raw_data/dd_hic_raw/*.fastq.gz .
 ```
 
-2. Run hifiasm
+2. Run hifiasm (no downsampling)
 ```
 nano run_hifiasm.qsh
 ```
@@ -118,7 +118,6 @@ echo "HiC Read 2: $hic_r2"
 * .hic.p_ctg.gfa: assembly graph of primary contigs
 * .hic.hap1.p_ctg.gfa: fully phased contig graph of haplotype1 where each contig is fully phased
 * .hic.hap2.p_ctg.gfa: fully phased contig graph of haplotype2 where each contig is fully phased
-* I should have specified haploid, but hifiasm combines haplotypes anyways so I'm just going to look at this output and re-run later with the haploid flag
 
 ## 6. Convert gfa to fasta and get stats
 1. Install bbmap
