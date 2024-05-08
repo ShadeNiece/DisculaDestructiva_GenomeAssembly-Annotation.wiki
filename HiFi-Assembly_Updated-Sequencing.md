@@ -65,9 +65,9 @@ sbatch run_pbtk_bam2fastq.qsh
 ```
 * this will generate a fastq.gz file from your bam file
 
-## 4. LongQC
+## LongQC
 
-## 5. Hifiasm
+## Hifiasm
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/03_hifiasm`
 Documentation: [https://github.com/chhylp123/hifiasm](https://github.com/chhylp123/hifiasm)
 
@@ -118,13 +118,13 @@ echo "HiC Read 2: $hic_r2"
 * `.hic.hap2.p_ctg.gfa`: fully phased contig graph of haplotype2 where each contig is fully phased
 * I should have specified haploid, but hifiasm combines haplotypes anyways so I'm just going to look at this output and re-run later with the haploid flag
 
-## 6. Convert gfa to fasta and get stats
-1. Install bbmap
+## Convert gfa to fasta and get stats
+### 1. Install bbmap
 ```
 conda create -n bbmap -c bioconda bbmap
 ```
 
-2. Convert gfa to fasta and run bbmap
+### 2. Convert gfa to fasta and run bbmap
 ```
 #!/bin/bash
 #SBATCH --job-name=run_gfa2fast_bbmap_stats
@@ -169,22 +169,22 @@ in=dd_as111_assembly.hic.hap1.p_ctg.fa \
 > dd_as111_assembly.hic.hap1.p_ctg.stats.txt
 ```
 
-## 7. BUSCO
+## BUSCO
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/04_busco`
 
 
-1. Link fasta file from primary assembly
+### 1. Link fasta file from primary assembly
 ```
 ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/03_hifiasm/dd_as111_assembly.hic.p_ctg.fa .
 ```
 
-2. Conda install BUSCO
+### 2. Conda install BUSCO
 ```
 conda create -n busco -c bioconda busco
 ```
 
 
-3. Run BUSCO with 
+### 3. Run BUSCO with 
 ```
 nano run_busco.qsh
 ```
@@ -225,22 +225,22 @@ busco \
     |3817    Total BUSCO groups searched               |
     ---------------------------------------------------
 
-## 8. Removing mitochondrial sequences
+## Removing mitochondrial sequences
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/05_remove_mitochondria`
 
-1. Download the most related and complete mitochondrial genome from NCBI. As of 2/24/2024, the closest one to Discula destructiva is [Chrysoporthe puriensis isolate CMW54409 (GenBank: CP064901.1)](https://www.ncbi.nlm.nih.gov/nuccore/CP064901.1).
+### 1. Download the most related and complete mitochondrial genome from NCBI. As of 2/24/2024, the closest one to Discula destructiva is [Chrysoporthe puriensis isolate CMW54409 (GenBank: CP064901.1)](https://www.ncbi.nlm.nih.gov/nuccore/CP064901.1).
 
-2. Link the primary assembly
+### 2. Link the primary assembly
 ```
 ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/03_hifiasm/dd_as111_assembly.hic.p_ctg.fa .
 ```
 
-3. Conda install minimap
+### 3. Conda install minimap
 ```
 conda create -n minimap -c bioconda minimap
 ```
 
-4. Use minimap2 to align to the primary genome assembly to the mitochondrial assembly and remove mitochondrial derived sequences
+### 4. Use minimap2 to align to the primary genome assembly to the mitochondrial assembly and remove mitochondrial derived sequences
 ```
 nano run_minimap2mito.qsh
 ```
@@ -278,7 +278,7 @@ minimap2 \
 sbatch run_minimap2mito.qsh
 ```
 
-5. Use Meg's python script to pull out contigs with >90% coverage from the PAF alignments
+### 5. Use Meg's python script to pull out contigs with >90% coverage from the PAF alignments
 
 Conda install python and pandas
 ```
@@ -346,7 +346,7 @@ for name, group in paf_df_reduced.groupby('query'):
 Nothing was being pulled out, and I think it's because I have low coverage so the script isn't working how it should. I'm going to stop here with pulling the mitochondrial sequences and maybe try another reference too just to make sure. I'm moving onto Juicer for now.
 
 
-## 9. Juicer: Hi-C contacts
+## Juicer: Hi-C contacts
 I am going to be moving from ISAAC-NG to Centaur because Juicer is already installed there, and Juicer is not the easiest thing to install to begin with.
 Directory in Centaur:`/pickett_centaur/project/lwy647/discula_genome_assembly/analysis/01_juicer`
 
