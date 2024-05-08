@@ -1,7 +1,7 @@
 # Raw Data (Hi-C & HiFi)
 
 
-## Hi-C:
+## Hi-C
 * Data produced by Phase Genomics, received 12/15/2023
 * File: 23ddas111_1327065_S3HiC_R1.fastq.gz
 * File: 23ddas111_1327065_S3HiC_R2.fastq.gz
@@ -64,7 +64,7 @@ Log out of the server by typing `bye`
 ***
 
 
-## HiFi:
+## HiFi
 * Data produced by the University of Washington, received 2//2024 & 5/6/2025
 * File: 
 * File: 
