@@ -1,6 +1,3 @@
-# Raw Data (Hi-C & HiFi)
-
-
 ## Hi-C
 * Data produced by Phase Genomics, received 12/15/2023
 * File: 23ddas111_1327065_S3HiC_R1.fastq.gz
