@@ -203,9 +203,9 @@ eval "$(conda shell.bash hook)"
 
 conda activate seqtk
 
-fastq=$(ls -1 *hifi*fastq.gz)
+fastq=m84046_240504_032440_s3.hifi_reads.bc2024.fastq.gz
 
-for reads in {91078.08, 151796.80, 303593.60}
+for reads in 91078 151796 303593
 do
   	seqtk \
                	sample \
@@ -215,9 +215,9 @@ do
                 > discula_$reads.fastq.gz
 done
 
-mv discula_91078.08.fastq.gz dd_as111_30X.fastq.gx
-mv discula_151796.80.fastq.gz dd_as111_50X.fastq.gx
-mv discula_303593.60.fastq.gz dd_as111_100X.fastq.gx
+mv discula_91078.fastq.gz dd_as111_30X.fastq.gz
+mv discula_151796.fastq.gz dd_as111_50X.fastq.gz
+mv discula_303593.fastq.gz dd_as111_100X.fastq.gz
 ```
 ```
 sbatch run_seqtk-downsample.qsh
