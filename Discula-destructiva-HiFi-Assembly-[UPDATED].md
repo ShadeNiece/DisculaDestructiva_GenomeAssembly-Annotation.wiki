@@ -108,7 +108,7 @@ sbatch run_longqc.qsh
 
 
 
-## Hifiasm (NO DOWNSAMPLING)
+## 03. Hifiasm (NO DOWNSAMPLING)
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/03_hifiasm`
 
 Documentation: [https://github.com/chhylp123/hifiasm](https://github.com/chhylp123/hifiasm)
@@ -169,7 +169,7 @@ sbatch run_hifiasm.qsh
 * I should have specified haploid, but hifiasm combines haplotypes anyways so I'm just going to look at this output and re-run later with the haploid flag
 
 
-## Hifiasm (Downsampling: 30x)
+## 03. Hifiasm (Downsampling: 30x)
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/03_hifiasm/downsampled_30x`
 
 Hifiasm Documentation: [https://github.com/chhylp123/hifiasm](https://github.com/chhylp123/hifiasm)
