@@ -87,7 +87,7 @@ nano run_hifiasm.qsh
 #SBATCH --job-name=run_hifiasm
 #SBATCH --nodes=1
 #SBATCH --ntasks=32
-#SBATCH --mem=50G
+#SBATCH --mem=1T
 #SBATCH -A ACF-UTK0032
 #SBATCH --partition=condo-ut-genomics
 #SBATCH --qos=genomics
