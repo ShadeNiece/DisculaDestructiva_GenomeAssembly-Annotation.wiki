@@ -199,11 +199,6 @@ nano 01_seqtk_downsample_30x.qsh
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
 
-         sample -s100 \
-         sassafras_samtools_HiFi_reads.fq \
-         1587470 \
-         > sassafras_30x_hifi.fq
-
 eval "$(conda shell.bash hook)"
 
 conda activate seqtk
