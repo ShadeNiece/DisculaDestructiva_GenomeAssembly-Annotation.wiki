@@ -1,14 +1,14 @@
-### Raw Data
-Hi-C:
+# Raw Data (Hi-C & HiFi)
+
+
+## Hi-C:
 * Data produced by Phase Genomics, received 12/15/2023
 * File: 23ddas111_1327065_S3HiC_R1.fastq.gz
 * File: 23ddas111_1327065_S3HiC_R2.fastq.gz
 * Centaur directory: `/pickett_centaur/project/lwy647/discula_genome_assembly/raw_data/Hi-C/results/23ddas111_1327064/Hi-C`
 * ISAAC-NG directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/raw_data/dd_hic_raw`
 * Backup: [lwy647@vols.utk.edu](mailto:lwy647@vols.utk.edu) gdrive folder `My Drive/Grad School/MS_Project/Backup_data/Discula_raw/Hi-C`
-
-### Email from Phase
-When you receive your Hi-C data from Phase, you will receive information pertaining to your user ID, the .PAM file, and how to remotely access their server for actually downloading the data.
+* Note: When you receive your Hi-C data from Phase, you will receive information pertaining to your user ID, the .PAM file, and how to remotely access their server for actually downloading the data.
 
 
 
@@ -61,3 +61,14 @@ sftp>
 
 Log out of the server by typing `bye`
 
+***
+
+
+## HiFi:
+* Data produced by the University of Washington, received 2//2024 & 5/6/2025
+* File: 
+* File: 
+* ISAAC-NG directory: ``
+* Backup: [lwy647@vols.utk.edu](mailto:lwy647@vols.utk.edu) gdrive folder `My Drive/Grad School/MS_Project/Backup_data/Discula_raw/Hi-C`
+* Data was transferred using Globus
+* Deprecated HiFi run using Feb data and updated HiFi run using May data.
