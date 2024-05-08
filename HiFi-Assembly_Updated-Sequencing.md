@@ -73,7 +73,7 @@ Documentation: [https://github.com/chhylp123/hifiasm](https://github.com/chhylp1
 
 1. Link the HiFi and Hi-C fastq files
 ```
-ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/01_pbtk_bam2fastq/*.fastq.gz .
+ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/01_pbtk_bam2fastq/m84046_240504_032440_s3.hifi_reads.bc2024.fastq.gz .
 ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/raw_data/dd_hic_raw/*.fastq.gz .
 ```
 
@@ -91,11 +91,11 @@ nano run_hifiasm.qsh
 #SBATCH -A ACF-UTK0032
 #SBATCH --partition=condo-ut-genomics
 #SBATCH --qos=genomics
-#SBATCH --time=24:00:00
+#SBATCH --time=144:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
 
-hifi_reads=m84046_240216_233301_s2.hifi_reads.unassigned.fastq.gz
+hifi_reads=m84046_240504_032440_s3.hifi_reads.bc2024.fastq.gz
 hic_r1=23ddas111_1327065_S3HiC_R1.fastq.gz
 hic_r2=23ddas111_1327065_S3HiC_R2.fastq.gz
 outfile=dd_as111_assembly
