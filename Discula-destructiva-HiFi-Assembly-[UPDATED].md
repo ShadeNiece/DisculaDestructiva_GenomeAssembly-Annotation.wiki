@@ -594,6 +594,8 @@ Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/
 
 Documentation: [https://github.com/huangnengCSU/compleasm](https://github.com/huangnengCSU/compleasm)
 
+Compleasm is supposed to be a faster and more accurate implementation of BUSCO. It still using the BUSCO lineages but implements a different aligner (mini-rot protein-to-genome). The article can be found [here](https://academic.oup.com/bioinformatics/article/39/10/btad595/7284108?login=false).
+
 1. Install Compleasm
 ```
 conda create -n compleasm -c conda-forge -c bioconda compleasm
@@ -637,6 +639,10 @@ do
                 -l sordariomycetes
 done
 ```
+`-a`: input genome fasta
+`-o`: output folder
+`-t`: number of threads
+`-l`: BUSCO lineage
 
 ```
 sbatch run_compleasm.qsh
@@ -657,6 +663,13 @@ I:0.00%, 0
 M:2.36%, 90
 N:3817
 ```
+
+S (single copy complete genes)
+D (duplicated complete genes)
+F (fragmented genes-only a portion of the gene is present and the rest can't be aligned)
+I (fragmented genes-a section of the gene aligns to one position in the assembly while the remaining part aligns to another position)
+M (missing genes)
+N (total number of BUSCOs)
 
 50x
 ```
