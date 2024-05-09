@@ -460,41 +460,49 @@ sbatch 02_run_bbmap.qsh
 for file in *stats.txt; do echo $file && cat $file; done
 ```
 
+6. Create file to store bbmap stats.
+```
+for file in *stats.txt; do
+    if [ "$file" != "bbmap_stats.txt" ]; then
+        echo "$file"
+        cat "$file"
+    fi
+done > bbmap_stats.txt
+```
+
 ## 04a. BUSCO
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/04a_busco`
 
 
-### 1. Link fasta file from primary assembly
+1. Link fasta file from primary assembly
 ```
 ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/03_hifiasm/dd_as111_assembly.hic.p_ctg.fa .
 ```
 
-### 2. Conda install BUSCO
+2. Conda install BUSCO
 ```
 conda create -n busco -c bioconda busco
 ```
 
-
-### 3. Run BUSCO with 
+3. Run BUSCO
 ```
 nano run_busco.qsh
 ```
 
 ```
 #!/bin/bash
-#SBATCH --job-name=run_busco
+#SBATCH --job-name=run_gfa2fast_bbmap_stats
 #SBATCH --nodes=1
-#SBATCH --ntasks=40
+#SBATCH --ntasks=10
 #SBATCH --mem=10G
 #SBATCH -A ACF-UTK0032
-#SBATCH --partition=condo-ut-genomics
-#SBATCH --qos=genomics
-#SBATCH --time=1:00:00
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=5:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
 
 eval "$(conda shell.bash hook)"
-
 conda activate busco
 
 busco \
@@ -508,24 +516,14 @@ busco \
 ```
 sbatch run_busco.qsh
 ```
-    ---------------------------------------------------
-    |Results from dataset sordariomycetes_odb10        |
-    ---------------------------------------------------
-    |C:92.3%[S:92.0%,D:0.3%],F:1.9%,M:5.8%,n:3817      |
-    |3520    Complete BUSCOs (C)         	       |
-    |3510    Complete and single-copy BUSCOs (S)       |
-    |10    Complete and duplicated BUSCOs (D)          |
-    |71    Fragmented BUSCOs (F)                       |
-    |226    Missing BUSCOs (M)                         |
-    |3817    Total BUSCO groups searched               |
-    ---------------------------------------------------
+
 
 ## 04b. Compleasm
 Directory: /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/05b_compleasm
 
 1. Install Compleasm
 ```
-conda create -n compleasm -c bioconda compleasm
+conda create -n compleasm -c conda-forge -c bioconda compleasm
 ```
 
 2. Soft link fastas
