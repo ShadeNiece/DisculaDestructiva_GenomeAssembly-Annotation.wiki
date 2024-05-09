@@ -230,7 +230,8 @@ sbatch 00_run_seqtk-downsample.qsh
 * (3,035.9 reads / 1x coverage) * 50x = ~ 151796 reads
 * (3,035.9 reads / 1x coverage) * 100x = ~ 303593 reads
 
-3. Run hifiasm with downsampled 30x coverage
+
+Run hifiasm with downsampled 30x coverage
 ```
 nano 01_run_hifiasm_30x.qsh
 ```
@@ -270,7 +271,45 @@ echo "HiC Read 2: $hic_r2"
 sbatch 01_run_hifiasm_30x.qsh
 ```
 
+Run hifiasm with downsampled 50x coverage
+```
+nano 01_run_hifiasm_30x.qsh
+```
 
+```
+#!/bin/bash
+#SBATCH --job-name=run_hifiasm
+#SBATCH --nodes=1
+#SBATCH --ntasks=32
+#SBATCH --mem=100G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=condo-ut-genomics
+#SBATCH --qos=genomics
+#SBATCH --time=24:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+hifi_reads=dd_as111_50X.fastq.gz
+hic_r1=23ddas111_1327065_S3HiC_R1.fastq.gz
+hic_r2=23ddas111_1327065_S3HiC_R2.fastq.gz
+outfile=dd_as111_50x_assembly
+
+echo "HiFi Reads: $hifi_reads"
+echo "HiC Read 1: $hic_r1"
+echo "HiC Read 2: $hic_r2"
+
+/lustre/isaac/proj/UTK0032/sniece/software/hifiasm/hifiasm \
+        -o $outfile \
+        -t 32 \
+        --hg-size 49m  \
+        --h1 $hic_r1 \
+        --h2 $hic_r2 \
+        $hifi_reads \
+        >& hifiasm_dd_as111_50x.log
+```
+```
+sbatch 01_run_hifiasm_50x.qsh
+```
 
 
 
