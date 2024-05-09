@@ -312,7 +312,7 @@ sbatch 01_run_hifiasm_50x.qsh
 ```
 
 
-Run hifiasm with downsampled 50x coverage
+Run hifiasm with downsampled 100x coverage
 ```
 nano 01_run_hifiasm_100x.qsh
 ```
