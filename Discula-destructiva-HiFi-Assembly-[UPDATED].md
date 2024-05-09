@@ -152,6 +152,9 @@ echo "HiC Read 2: $hic_r2"
         -o $outfile \
         -t 32 \
         --hg-size 49m  \
+        --n-hap 1 \
+        --n-weight 10 \
+        --f-perturb 100000 \
         --h1 $hic_r1 \
         --h2 $hic_r2 \
         $hifi_reads \
@@ -163,6 +166,9 @@ sbatch run_hifiasm.qsh
 * `-o`: output file name
 * `-t`: threads
 * `--hg-size`: estimated haploid genome size used for inferring read coverage--used to get accurate homozygous read coverage during error correction
+* `--n-hap`: specified the ploidy of your organism
+* ` --n-weight`: rounds of reweighting Hi-C links-may improve phasing results
+* `--f-perturb`: fraction to flip for perturbation-may improve phasing
 * `.hic.p_ctg.gfa`: assembly graph of primary contigs
 * `.hic.hap1.p_ctg.gfa`: fully phased contig graph of haplotype1 where each contig is fully phased
 * `.hic.hap2.p_ctg.gfa`: fully phased contig graph of haplotype2 where each contig is fully phased
@@ -262,6 +268,9 @@ echo "HiC Read 2: $hic_r2"
         -o $outfile \
         -t 32 \
         --hg-size 49m  \
+        --n-hap 1 \
+        --n-weight 10 \
+        --f-perturb 100000 \
         --h1 $hic_r1 \
         --h2 $hic_r2 \
         $hifi_reads \
@@ -302,6 +311,9 @@ echo "HiC Read 2: $hic_r2"
         -o $outfile \
         -t 32 \
         --hg-size 49m  \
+        --n-hap 1 \
+        --n-weight 10 \
+        --f-perturb 100000 \
         --h1 $hic_r1 \
         --h2 $hic_r2 \
         $hifi_reads \
@@ -343,6 +355,10 @@ echo "HiC Read 2: $hic_r2"
         -o $outfile \
         -t 32 \
         --hg-size 49m  \
+        --n-hap 1 \
+        --n-weight 10 \
+        --f-perturb 100000 \
+        --n-perturb 0.25 \
         --h1 $hic_r1 \
         --h2 $hic_r2 \
         $hifi_reads \
