@@ -473,6 +473,8 @@ done > bbmap_stats.txt
 ## 04a. BUSCO
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/05a_busco`
 
+Documentation: [https://busco.ezlab.org](https://busco.ezlab.org)
+
 
 1. Link fasta file from primary assembly
 ```
@@ -482,9 +484,18 @@ ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analys
 2. Conda install BUSCO
 ```
 conda create -n busco -c bioconda busco
+conda activate busco
 ```
 
-3. Run BUSCO
+3. Determine lineage dataset.
+```
+busco --list-datasets
+```
+Discula destructiva taxonomy: ascomycota -> sordariomycetes
+Choose `sordariomycetes_odb10`
+
+
+4. Run BUSCO
 ```
 nano run_busco.qsh
 ```
@@ -519,7 +530,9 @@ sbatch run_busco.qsh
 
 
 ## 04b. Compleasm
-Directory: /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/05b_compleasm
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/05b_compleasm`
+
+Documentation: [https://github.com/huangnengCSU/compleasm](https://github.com/huangnengCSU/compleasm)
 
 1. Install Compleasm
 ```
