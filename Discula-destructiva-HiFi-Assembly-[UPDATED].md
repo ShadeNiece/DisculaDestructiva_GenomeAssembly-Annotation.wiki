@@ -471,12 +471,12 @@ done > bbmap_stats.txt
 ```
 
 ## 04a. BUSCO
-Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/04a_busco`
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/05a_busco`
 
 
 1. Link fasta file from primary assembly
 ```
-ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/03_hifiasm/dd_as111_assembly.hic.p_ctg.fa .
+ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/04_bbmap_stats/*.hic.p_ctg.fasta .
 ```
 
 2. Conda install BUSCO
