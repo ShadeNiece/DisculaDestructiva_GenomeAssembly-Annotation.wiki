@@ -424,14 +424,25 @@ sbatch 01_run_gfa2fasta.qsh
 #SBATCH --mail-user=lwy647@vols.utk.edu
 
 eval "$(conda shell.bash hook)"
-conda activate gfatools
+conda activate bbmap
+
+for file in *.p_ctg.fasta
+do
+  	outfile=$(basename $file | sed 's/.fasta/.stats.txt/')
+        /nfs/home/lwy647/.conda/envs/bbmap/bin/stats.sh -Xmx20g \
+                in=$file \
+                > $outfile
+done
 ```
 
 ```
 sbatch 02_run_bbmap.qsh
 ```
 
-
+5. Look through all the stats.txt files and compare.
+```
+for file in *stats.txt; do echo $file && cat $file; done
+```
 
 
 
