@@ -470,7 +470,7 @@ for file in *stats.txt; do
 done > bbmap_stats.txt
 ```
 
-## 04a. BUSCO
+## 05a. BUSCO
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/05a_busco`
 
 Documentation: [https://busco.ezlab.org](https://busco.ezlab.org)
@@ -589,7 +589,7 @@ sbatch run_busco.qsh
 ```
 
 
-## 04b. Compleasm
+## 05b. Compleasm
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/05b_compleasm`
 
 Documentation: [https://github.com/huangnengCSU/compleasm](https://github.com/huangnengCSU/compleasm)
@@ -699,6 +699,20 @@ I:0.00%, 0
 M:2.36%, 90
 N:3817
 ```
+
+## 06. Merqury (genome assembly evaluation using k-mers)
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/06_merqury_kmer_analysis`
+
+Documentation: [https://github.com/huangnengCSU/compleasm](https://github.com/huangnengCSU/compleasm)
+
+Compleasm is supposed to be a faster and more accurate implementation of BUSCO. It still using the BUSCO lineages but implements a different aligner (mini-rot protein-to-genome). The article can be found [here](https://academic.oup.com/bioinformatics/article/39/10/btad595/7284108?login=false).
+
+1. Install Compleasm
+
+
+
+
+
 
 
 ## Removing mitochondrial sequences
