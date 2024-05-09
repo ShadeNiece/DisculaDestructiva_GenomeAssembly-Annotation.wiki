@@ -373,6 +373,10 @@ ln -s ../03_hifiasm/*.hic.p_ctg.gfa .
 
 3. Convert gfa to fasta in order to run bbmap and get stats.
 ```
+nano run_gfa2fa_bbmap.qsh
+```
+
+```
 #!/bin/bash
 #SBATCH --job-name=run_gfa2fast_bbmap_stats
 #SBATCH --nodes=1
@@ -444,6 +448,10 @@ in=dd_as111_50x_assembly.hic.hap2.p_ctg.fa \
 > dd_as111_50x_assembly.hic.hap2.p_ctg.stats.txt \
 in=dd_as111_100x_assembly.hic.hap2.p_ctg.fa \
 > dd_as111_100x_assembly.hic.hap2.p_ctg.stats.txt
+```
+
+```
+sbatch run_gfa2fa_bbmap.qsh
 ```
 
 ## BUSCO
