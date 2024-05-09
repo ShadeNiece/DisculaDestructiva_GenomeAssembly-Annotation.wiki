@@ -506,11 +506,11 @@ eval "$(conda shell.bash hook)"
 conda activate busco
 
 busco \
-        -i dd_as111_assembly.hic.p_ctg.fa \
+        -i dd_as111_100x_assembly.hic.p_ctg.fasta \
         -m genome \
         -l sordariomycetes_odb10 \
         -c 40 \
-        --out dd_as111_assembly.hic.p_ctg.BUSCO
+        --out d_as111_100x_assembly.hic.p_ctg.BUSCO
 ```
 
 ```
