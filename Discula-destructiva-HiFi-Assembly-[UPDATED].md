@@ -642,9 +642,49 @@ done
 sbatch run_compleasm.qsh
 ```
 
+Results directories:
 
+100x
+```
+/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/05b_compleasm/dd_as111_100x_assembly.hic.p_ctg.BUSCO/summary.txt
+```
+```
+## lineage: sordariomycetes_odb10
+S:97.30%, 3714
+D:0.08%, 3
+F:0.26%, 10
+I:0.00%, 0
+M:2.36%, 90
+N:3817
+```
 
+50x
+```
+/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/05b_compleasm/dd_as111_50x_assembly.hic.p_ctg.BUSCO/summary.txt
+```
+```
+## lineage: sordariomycetes_odb10
+S:97.30%, 3714
+D:0.08%, 3
+F:0.26%, 10
+I:0.00%, 0
+M:2.36%, 90
+N:3817
+```
 
+30x
+```
+/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/05b_compleasm/dd_as111_30x_assembly.hic.p_ctg.BUSCO/summary.txt
+```
+```
+## lineage: sordariomycetes_odb10
+S:97.30%, 3714
+D:0.08%, 3
+F:0.26%, 10
+I:0.00%, 0
+M:2.36%, 90
+N:3817
+```
 
 
 ## Removing mitochondrial sequences
