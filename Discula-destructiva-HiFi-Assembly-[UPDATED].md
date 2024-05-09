@@ -460,17 +460,8 @@ sbatch 02_run_bbmap.qsh
 for file in *stats.txt; do echo $file && cat $file; done
 ```
 
-
-
-
-
-
-
-
-
-
-## BUSCO
-Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/04_busco`
+## 04a. BUSCO
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/04a_busco`
 
 
 ### 1. Link fasta file from primary assembly
@@ -513,6 +504,10 @@ busco \
         -c 40 \
         --out dd_as111_assembly.hic.p_ctg.BUSCO
 ```
+
+```
+sbatch run_busco.qsh
+```
     ---------------------------------------------------
     |Results from dataset sordariomycetes_odb10        |
     ---------------------------------------------------
@@ -524,6 +519,62 @@ busco \
     |226    Missing BUSCOs (M)                         |
     |3817    Total BUSCO groups searched               |
     ---------------------------------------------------
+
+## 04b. Compleasm
+Directory: /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/05b_compleasm
+
+1. Install Compleasm
+```
+conda create -n compleasm -c bioconda compleasm
+```
+
+2. Soft link fastas
+```
+
+```
+
+3. Run Compleasm
+```
+run_compleasm.qsh
+```
+
+```
+#!/bin/bash
+#SBATCH --job-name=run_gfa2fast_bbmap_stats
+#SBATCH --nodes=1
+#SBATCH --ntasks=10
+#SBATCH --mem=10G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=5:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate compleasm
+
+for assembly in *fasta
+do
+  	outfile=$(basename $assembly | sed 's/.fasta/.BUSCO/')
+
+        compleasm \
+                run \
+                -a $assembly \
+                -o $outfile \
+                -t 10 \
+                -l embryophyta
+done
+```
+
+```
+sbatch run_compleasm.qsh
+```
+
+
+
+
+
 
 ## Removing mitochondrial sequences
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/05_remove_mitochondria`
