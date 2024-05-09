@@ -359,9 +359,10 @@ Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/
 Documentation: [https://sourceforge.net/projects/bbmap/](https://sourceforge.net/projects/bbmap/)
 
 
-1. Install bbmap
+1. Install bbmap & gfatools
 ```
 conda create -n bbmap -c bioconda bbmap
+conda create -n gfatools -c bioconda gfatools
 ```
 
 2. Soft link the .gfa files for each haplotype and the primary contig to the current directory
@@ -371,9 +372,9 @@ ln -s ../03_hifiasm/*hic.hap2.p_ctg.gfa .
 ln -s ../03_hifiasm/*.hic.p_ctg.gfa .
 ```
 
-3. Convert gfa to fasta in order to run bbmap and get stats.
+3. Convert gfa to fasta using gfatools.
 ```
-nano run_gfa2fa_bbmap.qsh
+nano 01_run_gfa2fasta.qsh
 ```
 
 ```
@@ -390,69 +391,56 @@ nano run_gfa2fa_bbmap.qsh
 #SBATCH --mail-user=lwy647@vols.utk.edu
 
 eval "$(conda shell.bash hook)"
-
-conda activate bbmap
-
-# convert gfa to fasta - primary contigs
-awk '/^S/{print ">"$2;print $3}' \
-dd_as111_30x_assembly.hic.p_ctg.gfa \
-> dd_as111_30x_assembly.hic.p_ctg.fa \
-dd_as111_50x_assembly.hic.p_ctg.gfa \
-> dd_as111_50x_assembly.hic.p_ctg.fa \
-dd_as111_100x_assembly.hic.p_ctg.gfa \
-> dd_as111_100x_assembly.hic.p_ctg.fa
+conda activate gfatools
 
 
-# convert gfa to fasta - alternative haplotype
-awk '/^S/{print ">"$2;print $3}' \
-dd_as111_30x_assembly.hic.hap1.p_ctg.gfa \
-> dd_as111_30x_assembly.hic.hap1.p_ctg.fa \
-dd_as111_50x_assembly.hic.hap1.p_ctg.gfa \
-> dd_as111_50x_assembly.hic.hap1.p_ctg.fa \
-dd_as111_100x_assembly.hic.hap1.p_ctg.gfa \
-> dd_as111_100x_assembly.hic.hap1.p_ctg.fa
-
-# convert gfa to fasta - alternative haplotype
-awk '/^S/{print ">"$2;print $3}' \
-dd_as111_30x_assembly.hic.hap2.p_ctg.gfa \
-> dd_as111_30x_assembly.hic.hap2.p_ctg.fa \
-dd_as111_50x_assembly.hic.hap2.p_ctg.gfa \
-> dd_as111_50x_assembly.hic.hap2.p_ctg.fa \
-dd_as111_100x_assembly.hic.hap2.p_ctg.gfa \
-> dd_as111_100x_assembly.hic.hap2.p_ctg.fa
-
-
-# get stats
-
-/nfs/home/lwy647/.conda/envs/bbmap/bin/stats.sh -Xmx20g \
-in=dd_as111_30x_assembly.hic.p_ctg.fa \
-> dd_as111_30x_assembly.hic.p_ctg.stats.txt \
-in=dd_as111_50x_assembly.hic.p_ctg.fa \
-> dd_as111_50x_assembly.hic.p_ctg.stats.txt \
-in=dd_as111_100x_assembly.hic.p_ctg.fa \
-> dd_as111_100x_assembly.hic.p_ctg.stats.txt
-
-
-/nfs/home/lwy647/.conda/envs/bbmap/bin/stats.sh -Xmx20g \
-in=dd_as111_30x_assembly.hic.hap1.p_ctg.fa \
-> dd_as111_30x_assembly.hic.hap1.p_ctg.stats.txt \
-in=dd_as111_50x_assembly.hic.hap1.p_ctg.fa \
-> dd_as111_50x_assembly.hic.hap1.p_ctg.stats.txt \
-in=dd_as111_100x_assembly.hic.hap1.p_ctg.fa \
-> dd_as111_100x_assembly.hic.hap1.p_ctg.stats.txt
-
-/nfs/home/lwy647/.conda/envs/bbmap/bin/stats.sh -Xmx20g \
-in=dd_as111_30x_assembly.hic.hap2.p_ctg.fa \
-> dd_as111_30x_assembly.hic.hap2.p_ctg.stats.txt \
-in=dd_as111_50x_assembly.hic.hap2.p_ctg.fa \
-> dd_as111_50x_assembly.hic.hap2.p_ctg.stats.txt \
-in=dd_as111_100x_assembly.hic.hap2.p_ctg.fa \
-> dd_as111_100x_assembly.hic.hap2.p_ctg.stats.txt
+# Convert gfa to fasta format
+for GFA in *.p_ctg.gfa; do
+        OUT=$(echo $GFA | sed 's/.gfa/.fasta/')
+        gfatools gfa2fa $GFA > $OUT
+done
 ```
 
 ```
-sbatch run_gfa2fa_bbmap.qsh
+sbatch 01_run_gfa2fasta.qsh
 ```
+
+4. Run bbmap
+```
+02_run_bbmap.qsh
+```
+
+```
+#!/bin/bash
+#SBATCH --job-name=run_gfa2fast_bbmap_stats
+#SBATCH --nodes=1
+#SBATCH --ntasks=10
+#SBATCH --mem=10G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=5:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate gfatools
+```
+
+```
+sbatch 02_run_bbmap.qsh
+```
+
+
+
+
+
+
+
+
+
+
+
 
 ## BUSCO
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/04_busco`
