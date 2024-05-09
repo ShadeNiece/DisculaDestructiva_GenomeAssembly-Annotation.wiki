@@ -639,9 +639,13 @@ do
                 -l sordariomycetes
 done
 ```
+
 `-a`: input genome fasta
+
 `-o`: output folder
+
 `-t`: number of threads
+
 `-l`: BUSCO lineage
 
 ```
