@@ -428,7 +428,7 @@ sbatch 01_run_gfa2fasta.qsh
 
 ```
 #!/bin/bash
-#SBATCH --job-name=run_gfa2fast_bbmap_stats
+#SBATCH --job-name=run_bbmap_stats
 #SBATCH --nodes=1
 #SBATCH --ntasks=10
 #SBATCH --mem=10G
@@ -502,7 +502,7 @@ nano run_busco.qsh
 
 ```
 #!/bin/bash
-#SBATCH --job-name=run_gfa2fast_bbmap_stats
+#SBATCH --job-name=run_busco
 #SBATCH --nodes=1
 #SBATCH --ntasks=10
 #SBATCH --mem=10G
@@ -528,6 +528,66 @@ busco \
 sbatch run_busco.qsh
 ```
 
+100x
+```
+        ***** Results: *****
+        C:95.7%[S:95.5%,D:0.2%],F:0.9%,M:3.4%,n:3817
+        3654    Complete BUSCOs (C)
+        3646    Complete and single-copy BUSCOs (S)
+        8	Complete and duplicated BUSCOs (D)
+        35	Fragmented BUSCOs (F)
+        128     Missing BUSCOs (M)
+        3817    Total BUSCO groups searched
+
+        ***** Assembly Statistics: *****
+        10	Number of scaffolds
+        10	Number of contigs
+        46885455        Total length
+        0.000%  Percent gaps
+        5 MB    Scaffold N50
+        5 MB    Contigs N50
+```
+
+50x
+```
+        ***** Results: *****
+        C:95.6%[S:95.4%,D:0.2%],F:0.9%,M:3.5%,n:3817
+        3650    Complete BUSCOs (C)
+        3642    Complete and single-copy BUSCOs (S)
+        8	Complete and duplicated BUSCOs (D)
+        35	Fragmented BUSCOs (F)
+        132     Missing BUSCOs (M)
+        3817    Total BUSCO groups searched
+
+        ***** Assembly Statistics: *****
+        11	Number of scaffolds
+        11	Number of contigs
+        46959582        Total length
+        0.000%  Percent gaps
+        5 MB    Scaffold N50
+        5 MB    Contigs N50
+```
+
+30x
+```
+        ***** Results: *****
+        C:95.7%[S:95.5%,D:0.2%],F:0.9%,M:3.4%,n:3817
+        3654    Complete BUSCOs (C)
+        3646    Complete and single-copy BUSCOs (S)
+        8	Complete and duplicated BUSCOs (D)
+        35	Fragmented BUSCOs (F)
+        128     Missing BUSCOs (M)
+        3817    Total BUSCO groups searched
+
+        ***** Assembly Statistics: *****:
+        11	Number of scaffolds
+        11	Number of contigs
+        46966045        Total length
+        0.000%  Percent gaps
+        5 MB    Scaffold N50
+        5 MB    Contigs N50
+```
+
 
 ## 04b. Compleasm
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/05b_compleasm`
@@ -541,7 +601,7 @@ conda create -n compleasm -c conda-forge -c bioconda compleasm
 
 2. Soft link fastas
 ```
-
+ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/04_bbmap_stats/*.hic.p_ctg.fasta .
 ```
 
 3. Run Compleasm
@@ -551,14 +611,14 @@ run_compleasm.qsh
 
 ```
 #!/bin/bash
-#SBATCH --job-name=run_gfa2fast_bbmap_stats
+#SBATCH --job-name=run_compleasm
 #SBATCH --nodes=1
 #SBATCH --ntasks=10
 #SBATCH --mem=10G
 #SBATCH -A ACF-UTK0032
 #SBATCH --partition=campus
 #SBATCH --qos=campus
-#SBATCH --time=5:00:00
+#SBATCH --time=1:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
 
@@ -574,7 +634,7 @@ do
                 -a $assembly \
                 -o $outfile \
                 -t 10 \
-                -l embryophyta
+                -l sordariomycetes
 done
 ```
 
