@@ -243,8 +243,8 @@ nano 01_run_hifiasm_30x.qsh
 #SBATCH --ntasks=32
 #SBATCH --mem=100G
 #SBATCH -A ACF-UTK0032
-#SBATCH --partition=condo-ut-genomics
-#SBATCH --qos=genomics
+#SBATCH --partition=campus
+#SBATCH --qos=campus
 #SBATCH --time=24:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
@@ -283,8 +283,8 @@ nano 01_run_hifiasm_50x.qsh
 #SBATCH --ntasks=32
 #SBATCH --mem=100G
 #SBATCH -A ACF-UTK0032
-#SBATCH --partition=condo-ut-genomics
-#SBATCH --qos=genomics
+#SBATCH --partition=campus
+#SBATCH --qos=campus
 #SBATCH --time=24:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
@@ -324,8 +324,8 @@ nano 01_run_hifiasm_100x.qsh
 #SBATCH --ntasks=32
 #SBATCH --mem=100G
 #SBATCH -A ACF-UTK0032
-#SBATCH --partition=condo-ut-genomics
-#SBATCH --qos=genomics
+#SBATCH --partition=campus
+#SBATCH --qos=campus
 #SBATCH --time=24:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
