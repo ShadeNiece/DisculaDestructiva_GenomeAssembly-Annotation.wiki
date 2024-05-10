@@ -700,8 +700,8 @@ M:2.36%, 90
 N:3817
 ```
 
-## 06. Merqury (genome assembly evaluation using k-mers)
-Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/06_merqury_kmer_analysis`
+## 05c. Merqury (genome assembly evaluation using k-mers)
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/05c_merqury_kmer_analysis`
 
 Documentation: [https://github.com/huangnengCSU/compleasm](https://github.com/huangnengCSU/compleasm)
 
@@ -709,6 +709,25 @@ Compleasm is supposed to be a faster and more accurate implementation of BUSCO. 
 
 1. Install Compleasm
 
+Install Meryl first.
+```
+# Example for Linux-amd64
+wget https://github.com/marbl/meryl/releases/download/v1.4.1/meryl-1.4.1.Linux-amd64.tar.xz
+tar -xJf meryl-1.4.1.Linux-amd64.tar.xz
+export PATH=/path/to/meryl-1.4.1/bin:$PATH
+```
+```
+tar -xJf meryl-1.4.*.tar.xz
+cd meryl-1.4.1/bin
+export PATH=$pwd:$PATH
+```
+
+Install Merqury next.
+```
+git clone https://github.com/marbl/merqury.git
+cd merqury
+export MERQURY=$PWD
+```
 
 
 
