@@ -711,16 +711,12 @@ Compleasm is supposed to be a faster and more accurate implementation of BUSCO. 
 
 Install Meryl first.
 ```
-# Example for Linux-amd64
 wget https://github.com/marbl/meryl/releases/download/v1.4.1/meryl-1.4.1.Linux-amd64.tar.xz
 tar -xJf meryl-1.4.1.Linux-amd64.tar.xz
-export PATH=/path/to/meryl-1.4.1/bin:$PATH
+export PATH=/lustre/isaac/proj/UTK0032/sniece/software/merqury/meryl-1.4.1/bin:$PATH
 ```
-```
-tar -xJf meryl-1.4.*.tar.xz
-cd meryl-1.4.1/bin
-export PATH=$pwd:$PATH
-```
+Check that Meryl is executable from anywhere by typing `meryl`. If installed correctly, this should pop up a help page.
+
 
 Install Merqury next.
 ```
