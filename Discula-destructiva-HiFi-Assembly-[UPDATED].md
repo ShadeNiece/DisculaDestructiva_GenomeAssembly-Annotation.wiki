@@ -730,125 +730,169 @@ export MERQURY=$PWD
 
 
 
-## Removing mitochondrial sequences
-Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/05_remove_mitochondria`
+## Mitochondrial Genome Assembly
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_mtgenome`
+* Assembler: [OATK](https://github.com/c-zhou/oatk)
+* I ran OATK on all 3 downsampled versions of my nuclear genomes (30X, 50X, 100X) with lower and higher end syncmer coverages for each.
+* OATK only supports HiFi and Nanopore duplex data. Nanopore simplex and Pacbio CLR are not supported. (as of 5/14/2024)
 
-### 1. Download the most related and complete mitochondrial genome from NCBI. As of 2/24/2024, the closest one to Discula destructiva is [Chrysoporthe puriensis isolate CMW54409 (GenBank: CP064901.1)](https://www.ncbi.nlm.nih.gov/nuccore/CP064901.1).
 
-### 2. Link the primary assembly
 ```
-ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/03_hifiasm/dd_as111_assembly.hic.p_ctg.fa .
-```
-
-### 3. Conda install minimap
-```
-conda create -n minimap -c bioconda minimap
-```
-
-### 4. Use minimap2 to align to the primary genome assembly to the mitochondrial assembly and remove mitochondrial derived sequences
-```
-nano run_minimap2mito.qsh
+nano run_dd_mtgenome_oatk.qsh
 ```
 
 ```
 #!/bin/bash
-#SBATCH --job-name=run_minimap2mito
+#SBATCH --job-name=oatk_dd_50x
 #SBATCH --nodes=1
-#SBATCH --ntasks=10
-#SBATCH --mem=10G
+#SBATCH --ntasks=20
+#SBATCH --mem=150G
 #SBATCH -A ACF-UTK0032
-#SBATCH --partition=condo-ut-genomics
-#SBATCH --qos=genomics
+#SBATCH --partition=campus
+#SBATCH --qos=campus
 #SBATCH --time=1:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
 
-eval "$(conda shell.bash hook)"
-conda activate minimap2
-
-mitochondrial_genome=(Chrysoporthe_puriensis_mito.fasta)
-primary_in=(dd_as111_assembly.hic.p_ctg.fa)
-primary_mt_out=$(basename $primary_in | sed 's/.fa/.mt_alignments.paf/')
-
-# Mitochondrial alignments
-minimap2 \
-        -t 10 \
-        -x asm5 \
-        $primary_in \
-        $mitochondrial_genomee \
-        > $primary_mt_out
+echo "Starting Step 1-HiFi Read Assembly" \
+&& \
+/lustre/isaac/proj/UTK0032/sniece/2023_SFRA_cornales_mtgenomes/reference_mtgenomes/analysis/CherBrave_mtgenome/oatk/syncasm \
+        -k 1001 \
+        -c 500 \
+        -t 20 \
+        -o dd_50X_oatk \
+        /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/03_hifiasm/dd_as111_50X.fastq.gz \
+&& \
+echo "Starting Step 2-HMM Annotation" \
+&& \
+/lustre/isaac/proj/UTK0032/sniece/2023_SFRA_cornales_mtgenomes/reference_mtgenomes/analysis/CherBrave_mtgenome/oatk/hmm_annotation \
+        -t 20 \
+        --nhmmscan /lustre/isaac/proj/UTK0032/sniece/2023_SFRA_cornales_mtgenomes/reference_mtgenomes/analysis/CherBrave_mtgenome/oatk/hmmer-3.4/src/nhmmscan \
+        -o dd_50X_oatk.annot_mito.txt \
+        /lustre/isaac/proj/UTK0032/sniece/2023_SFRA_cornales_mtgenomes/reference_mtgenomes/analysis/CherBrave_mtgenome/oatk/OatkDB/v20230921/dikarya_mito.fam \
+        dd_50X_oatk.utg.final.gfa \
+&& \
+echo "Starting Step 3-Mitochondrial Genome Extraction" \
+&& \
+/lustre/isaac/proj/UTK0032/sniece/2023_SFRA_cornales_mtgenomes/reference_mtgenomes/analysis/CherBrave_mtgenome/oatk/pathfinder \
+        -m dd_50X_oatk.annot_mito.txt \
+        -o dd_50X_oatk \
+        dd_50X_oatk.utg.final.gfa
 ```
 
 ```
-sbatch run_minimap2mito.qsh
+sbatch run_dd_mtgenome_oatk.qsh
 ```
 
-### 5. Use Meg's python script to pull out contigs with >90% coverage from the PAF alignments
+* `-k`: syncmer size (default: 1001. Around 1000 is good in most cases for HiFi data (default of 1001 to avoid palindromes)
+* `-c`: syncmer coverage (Syncmers with coverages below the threshold will be excluded from the assembly graph. This is a important parameter for organelle genome assembly. A proper choice of this threshold will help filter out the nuclear genome and numts. As an empirical instruction, this parameter can be set as 5-10 times the value of nuclear sequence coverage)
+* `-t`: threads
+* `-m`: mitochondrion (MT) gene profile database
+* Output files:
+```
+.utg.final.gfa           the gfa file for the final genome assembly
+.mito.gfa                the subgraph for the MT genome (structure-solved gfa you will actually use if needed)
+.annot_mito.txt          the MT gene annotation file for assembled sequences
+.mito.bed                the gene annotation for the MT sequences
+.mito.ctg.bed            the genome annotation for MT contigs
+.mito.ctg.fasta          the structure-solved MT contigs (final fasta to be used in subsequent analyses)
+```
+* `.bed` files that come with OATK are coarse annotations. In principle, they should only be used to indicate the presence or absence of genes. Author suggests redoing the annotation whenever possible. For fungi, [mitoHiFi](https://github.com/marcelauliano/MitoHiFi) is another good option. For plant mitochondria, there isn't a great annotation tool to my knowledge, so that would probably take some testing/comparing.
 
-Conda install python and pandas
+I made a script to get some preliminary assembly stats based on the final fastas that were generated for each iteration of each downsamples input file.
 ```
-conda -n python -c bioconda python=3.9
-conda activate python
-conda install pandas
-```
-
-```
-nano run_find_scaffolds_by_paf_coverage.qsh
-```
-
-```
-#!/bin/bash
-#SBATCH --job-name=run_minimap2mito
-#SBATCH --nodes=1
-#SBATCH --ntasks=10
-#SBATCH --mem=10G
-#SBATCH -A ACF-UTK0032
-#SBATCH --partition=condo-ut-genomics
-#SBATCH --qos=genomics
-#SBATCH --time=1:00:00
-#SBATCH --mail-type=BEGIN,END,FAIL
-#SBATCH --mail-user=lwy647@vols.utk.edu
-
-eval "$(conda shell.bash hook)"
-conda activate python
-
-python3 find_scaffolds_by_paf_coverage.py dd_as111_assembly.hic.p_ctg.mt_alignments.paf > dd_as111_assembly.hic.p_ctg.mt_list.txt
-```
-
-Python script:
-```
-nano find_scaffolds_by_paf_coverage.py
+nano mtgenome_stats.qsh
 ```
 
 ```
-import re, sys, getopt
-import pandas as pd
+# Define the output file
+output_file="dd_as111_mtgenome_stats.txt"
 
-##---------------------------------------------------------------------
-##--- MAIN BODY -----
-##---------------------------------------------------------------------
-paf_file = str(sys.argv[1])
-percent_cov = .90
+# Define the directories containing the files
+directories=("dd_as111_100X_1000Xsyncmer" "dd_as111_50X_500Xsyncmer" "dd_as111_30X_300Xsyncmer" "dd_as111_100X_500Xsyncmer" "dd_as111_50X_250Xsyncmer" "dd_as111_30X_150Xsyncm$
 
-paf_df = pd.read_csv(paf_file, sep='\t')
-paf_df.columns = ['query','qlen','qstart','qend','strand','target','targetlen','targetstart','targetend','matches','alnlen','mqual','a1','a2','a3','a4','a5','a6']
-paf_df_reduced = paf_df[['query','qlen','alnlen']]
+# Loop through each directory
+for dir in "${directories[@]}"; do
+    echo "Processing directory: $dir" >> "$output_file"
 
-#print(paf_df_reduced)
+    # Enter the directory
+    cd "$dir" || { echo "Failed to enter directory $dir"; exit 1; }
 
-for name, group in paf_df_reduced.groupby('query'):
-    qlen = group.iat[0,1]
-    alnsum = group['alnlen'].sum()
-    #print(name)
-    #print(group)
-    #print(qlen)
-    #print(alnsum)
-    #print('\n')
-    if float(alnsum) > float(qlen * percent_cov):
-        print(name+"\t"+str(qlen)+"\t"+str(alnsum))
+    # Loop through each file in the directory
+    for file in *.mito.ctg.fasta; do
+        echo "Processing file: $file" >> "../$output_file"
+
+        # Run grep command and redirect output to the output file
+        grep ">" "$file" >> "../$output_file"
+
+        # Add a line between each file
+        echo "-----------------------------------------" >> "../$output_file"
+
+    done
+
+    # Return to the original directory
+    cd ..
+done
 ```
 
-Nothing was being pulled out, and I think it's because I have low coverage so the script isn't working how it should. I'm going to stop here with pulling the mitochondrial sequences and maybe try another reference too just to make sure. I'm moving onto Juicer for now.
+```
+bash mtgenome_stats.qsh
+```
+
+```
+Upper end syncmer threshold (nu cvg * 10)
+-----------------------------------------
+-----------------------------------------
+Processing directory: dd_as111_100X_1000Xsyncmer
+Processing file: dd_100X_oatk.mito.ctg.fasta
+>ctg000001l     length=37486 wlength=42771526.0 nv=1 circular=false path=u2-
+>ctg000002l     length=35038 wlength=37841040.0 nv=1 circular=false path=u1-
+>ctg000003l     length=21713 wlength=23471753.0 nv=1 circular=false path=u4-
+Total genome length: 94237
+-----------------------------------------
+Processing directory: dd_as111_50X_500Xsyncmer
+Processing file: dd_50X_oatk.mito.ctg.fasta
+>ctg000001l     length=31219 wlength=18825057.0 nv=1 circular=false path=u1-
+>ctg000002l     length=20122 wlength=11187832.0 nv=1 circular=false path=u3-
+Total genome length: 51341
+-----------------------------------------
+Processing directory: dd_as111_30X_300Xsyncmer
+Processing file: dd_30X_oatk.mito.ctg.fasta
+>ctg000001l     length=36030 wlength=13078890.0 nv=1 circular=false path=u0-
+>ctg000002l     length=23603 wlength=7907005.0 nv=1 circular=false path=u3-
+Total genome length: 59633
+-----------------------------------------
+
+Lower end syncmer threshold (nu cvg * 5)
+-----------------------------------------
+-----------------------------------------
+Processing directory: dd_as111_100X_500Xsyncmer
+Processing file: dd_100X_oatk.mito.ctg.fasta
+>ctg000001c     length=232813 wlength=259120869.0 nv=1 circular=true path=u3-
+Total genome length: 232813
+-----------------------------------------
+Processing directory: dd_as111_50X_250Xsyncmer
+Processing file: dd_50X_oatk.mito.ctg.fasta
+>ctg000001c     length=232813 wlength=128978402.0 nv=1 circular=true path=u3-
+Total genome length: 232813
+-----------------------------------------
+Processing directory: dd_as111_30X_150Xsyncmer
+Processing file: dd_30X_oatk.mito.ctg.fasta
+>ctg000001c     length=232813 wlength=77759542.0 nv=1 circular=true path=u3-
+Total genome length: 232813
+-----------------------------------------
+```
+
+
+
+
+## Mitochondrial Remove From Nuclear Genome
+
+
+
+
+
+
 
 
 ## Juicer: Hi-C contacts
