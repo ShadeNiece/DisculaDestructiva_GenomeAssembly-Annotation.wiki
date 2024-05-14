@@ -701,15 +701,14 @@ N:3817
 ```
 
 ## 05c. Merqury (genome assembly evaluation using k-mers)
-Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/05c_merqury_kmer_analysis`
+Installation Directory: `/lustre/isaac/proj/UTK0032/sniece/software/merqury`
+Working Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/05c_merqury_kmer_analysis`
 
-Documentation: [https://github.com/huangnengCSU/compleasm](https://github.com/huangnengCSU/compleasm)
+Documentation: [https://github.com/marbl/merqury](https://github.com/marbl/merqury)
 
-Compleasm is supposed to be a faster and more accurate implementation of BUSCO. It still using the BUSCO lineages but implements a different aligner (mini-rot protein-to-genome). The article can be found [here](https://academic.oup.com/bioinformatics/article/39/10/btad595/7284108?login=false).
+Merqury evaluates genome assemblies with k-mers
 
-1. Install Compleasm
-
-Install Meryl first.
+1. Install Meryl before installing Merqury
 ```
 wget https://github.com/marbl/meryl/releases/download/v1.4.1/meryl-1.4.1.Linux-amd64.tar.xz
 tar -xJf meryl-1.4.1.Linux-amd64.tar.xz
@@ -718,7 +717,7 @@ export PATH=/lustre/isaac/proj/UTK0032/sniece/software/merqury/meryl-1.4.1/bin:$
 Check that Meryl is executable from anywhere by typing `meryl`. If installed correctly, this should pop up a help page.
 
 
-Install Merqury next.
+Install Merqury
 ```
 git clone https://github.com/marbl/merqury.git
 cd merqury
