@@ -753,13 +753,91 @@ export PATH=/lustre/isaac/proj/UTK0032/sniece/software/merqury/meryl-1.4.1/bin:$
 Check that Meryl is executable from anywhere by typing `meryl`. If installed correctly, this should pop up a help page.
 
 
-Install Merqury
+2. Install Merqury
 ```
 git clone https://github.com/marbl/merqury.git
 cd merqury
 export MERQURY=$PWD
 ```
 
+3. Run Merqury
+```
+nano run_merqury.qsh
+```
+
+```
+eval "$(conda shell.bash hook)"
+conda activate merqury
+
+# Run settings
+threads=10
+mem=100G
+kmer_size=19
+
+# Set hard-cap for thread resources
+export OMP_NUM_THREADS=$threads
+
+# Set merqury path
+MERQURY="/pickett_flora/software/merqury"
+
+# Set file paths
+hifi_path=/pickett_flora/projects/ash_longread_genomes/raw_data/raw_data_novogene_HiFi_12.2$
+hifi_reads=$hifi_path/AM_65_m84074_231213_185554_s4.hifi_reads.fastq.gz
+assembly_path=../03_hifiasm
+hap1_assembly=$assembly_path/*0.25.hic.hap1*fasta
+hap2_assembly=$assembly_path/*0.25.hic.hap2*fasta
+
+# Define file prefix
+prefix="AM_65"
+
+# Link reads and draft assembly for clarity on what files were processed.
+ln -s $hifi_reads .
+ln -s $ont_reads .
+ln -s $hap1_assembly .
+ln -s $hap2_assembly .
+
+# For T2T assemblies, it may be useful to create a hybrid database to remove k-mer errors a$
+# see https://github.com/arangrhie/T2T-Polish/blob/master/merqury/README.md
+
+# Build hifi-database for meryl
+# Count 19-mers as estimated by meryl count in step 1
+# HiFi
+meryl\
+        threads=$threads \
+        memory=$mem \
+        count k=$kmer_size $hifi_reads \
+        output $prefix\_hifi.k19.meryl
+
+# ONT - Deprecated - Results in low QV
+meryl \
+        threads=$threads \
+        memory=$mem \
+        count k=$kmer_size $ont_reads \
+        output $prefix\_ont.k19.meryl
+
+# Unify databases to exclude low frequency erroneous k-mers - Deprecated - Results in low Q$
+meryl union-sum \
+        threads=$threads \
+        memory=$mem \
+        [ greater-than 1 $prefix\_hifi.k19.meryl ] \
+        [ greater-than 1 $prefix\_ont.k19.meryl ] \
+        output $prefix\_hybrid.meryl
+
+# Run merqury
+# the first positional is the .meryl output file.
+# the second is the draft assembly.
+# the third is the output file.
+$MERQURY/merqury.sh \
+        $prefix\_hybrid.meryl \
+        $hap1_assembly \
+        $hap2_assembly \
+        merqury_hybrid_$prefix
+
+```
+
+```
+sbatch run_merqury.qsh
+```
 
 </details>
 </p>
