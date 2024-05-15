@@ -14,7 +14,9 @@ git clone https://github.com/chhylp123/hifiasm
 cd hifiasm && make
 ```
 
-## 01. PBTK (PacBio Toolkit): bam2fastq
+<details><summary> 01. PBTK (PacBio Toolkit): bam2fastq </summary>
+<p>
+
 * Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/01_pbtk_bam2fastq`
 * Documentation: [https://github.com/PacificBiosciences/pbtk](https://github.com/PacificBiosciences/pbtk)
 * We want to convert the bam we received from UW to a fastq that can be used as input for hifiasm
@@ -65,7 +67,11 @@ sbatch run_pbtk_bam2fastq.qsh
 ```
 * this will generate a fastq.gz file from your bam file
 
-## 02. LongQC
+</details>
+</p>
+
+<details><summary> 02. LongQC </summary>
+<p>
 
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/02_longqc`
 
@@ -103,12 +109,12 @@ done
 sbatch run_longqc.qsh
 ```
 
+</details>
+</p>
 
+<details><summary> 03. Hifiasm (NO DOWNSAMPLING) </summary>
+<p>
 
-
-
-
-## 03. Hifiasm (NO DOWNSAMPLING)
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/03_hifiasm`
 
 Documentation: [https://github.com/chhylp123/hifiasm](https://github.com/chhylp123/hifiasm)
@@ -174,8 +180,13 @@ sbatch run_hifiasm.qsh
 * `.hic.hap2.p_ctg.gfa`: fully phased contig graph of haplotype2 where each contig is fully phased
 * I should have specified haploid, but hifiasm combines haplotypes anyways so I'm just going to look at this output and re-run later with the haploid flag
 
+</details>
+</p>
 
-## 03. Hifiasm (Downsampling)
+
+<details><summary> 03. Hifiasm (Downsampling) </summary>
+<p>
+
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/03_hifiasm`
 
 Hifiasm Documentation: [https://github.com/chhylp123/hifiasm](https://github.com/chhylp123/hifiasm)
@@ -368,7 +379,12 @@ echo "HiC Read 2: $hic_r2"
 sbatch 01_run_hifiasm_100x.qsh
 ```
 
-## 04. BBMap Statistics
+</details>
+</p>
+
+
+<details><summary> 04. BBMap Statistics </summary>
+<p>
 
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/04_bbmap_stats`
 
@@ -470,7 +486,13 @@ for file in *stats.txt; do
 done > bbmap_stats.txt
 ```
 
-## 05a. BUSCO
+</details>
+</p>
+
+
+<details><summary> 05a. BUSCO </summary>
+<p>
+
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/05a_busco`
 
 Documentation: [https://busco.ezlab.org](https://busco.ezlab.org)
@@ -588,8 +610,13 @@ sbatch run_busco.qsh
         5 MB    Contigs N50
 ```
 
+</details>
+</p>
 
-## 05b. Compleasm
+
+<details><summary> 05b. Compleasm </summary>
+<p>
+
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/05b_compleasm`
 
 Documentation: [https://github.com/huangnengCSU/compleasm](https://github.com/huangnengCSU/compleasm)
@@ -700,7 +727,15 @@ M:2.36%, 90
 N:3817
 ```
 
-## 05c. Merqury (genome assembly evaluation using k-mers)
+</details>
+</p>
+
+
+
+
+<details><summary> 05c. Merqury (genome assembly evaluation using k-mers) </summary>
+<p>
+
 Installation Directory: `/lustre/isaac/proj/UTK0032/sniece/software/merqury`
 Working Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/05c_merqury_kmer_analysis`
 
@@ -725,11 +760,14 @@ export MERQURY=$PWD
 ```
 
 
+</details>
+</p>
 
 
 
+<details><summary> Mitochondrial Genome Assembly </summary>
+<p>
 
-## Mitochondrial Genome Assembly
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_mtgenome`
 * Assembler: [OATK](https://github.com/c-zhou/oatk)
 * I ran OATK on all 3 downsampled versions of my nuclear genomes (30X, 50X, 100X) with lower and higher end syncmer coverages for each.
@@ -882,19 +920,21 @@ Total genome length: 232813
 -----------------------------------------
 ```
 
+</details>
 
 
+<details><summary> Mitochondrial Remove From Nuclear Genome </summary>
+<p>
 
-## Mitochondrial Remove From Nuclear Genome
+text
+
+</details>
+</p>
 
 
+<details><summary> Juicer: Hi-C contacts </summary>
+<p>
 
-
-
-
-
-
-## Juicer: Hi-C contacts
 I am going to be moving from ISAAC-NG to Centaur because Juicer is already installed there, and Juicer is not the easiest thing to install to begin with.
 Directory in Centaur:`/pickett_centaur/project/lwy647/discula_genome_assembly/analysis/01_juicer`
 
@@ -1016,7 +1056,12 @@ mv aligned hap1_aligned
 bash run_juicer.sh
 ```
 
-## 10. 3D-DNA: 3D Structuring
+</details>
+</p>
+
+<details><summary> 10. 3D-DNA: 3D Structuring </summary>
+<p>
+
 Directory: `/pickett_centaur/project/lwy647/discula_genome_assembly/analysis/02_3d-dna`
 Documentation: [https://github.com/aidenlab/3d-dna](https://github.com/aidenlab/3d-dna)
 
@@ -1065,3 +1110,6 @@ run_3D-DNA.sh
 
 4. Copy the final.hic and final.assembly files (from both haplotypes if applicable) to your local computer and visualize them in Juicebox.
 * The Jukebox desktop application can be downloaded [here](https://github.com/aidenlab/Juicebox/wiki/Download)
+
+</details>
+</p>
