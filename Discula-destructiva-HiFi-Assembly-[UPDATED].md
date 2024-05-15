@@ -803,7 +803,7 @@ I'm going to round down for the k-mer size and specify 17 in the below script.
 
 4. Run Merqury
 ```
-nano run_merqury.qsh
+nano 02_run_merqury.qsh
 ```
 
 ```
@@ -852,7 +852,7 @@ ln -s $30X_assembly .
 # Build hifi-database for meryl
 # Count 17-mers as estimated by meryl count in step 1
 # HiFi
-meryl\
+/lustre/isaac/proj/UTK0032/sniece/software/merqury/meryl \
         threads=$threads \
         memory=$mem \
         count k=$kmer_size $hifi_reads \
