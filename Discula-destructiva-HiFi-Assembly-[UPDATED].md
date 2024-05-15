@@ -850,13 +850,13 @@ ln -s $30X_assembly .
 # see https://github.com/arangrhie/T2T-Polish/blob/master/merqury/README.md
 
 # Build hifi-database for meryl
-# Count 19-mers as estimated by meryl count in step 1
+# Count 17-mers as estimated by meryl count in step 1
 # HiFi
 meryl\
         threads=$threads \
         memory=$mem \
         count k=$kmer_size $hifi_reads \
-        output $prefix\_hifi.k19.meryl
+        output $prefix\_hifi.k17.meryl
 
 # ONT - Deprecated - Results in low QV
 #meryl \
@@ -865,24 +865,22 @@ meryl\
 #        count k=$kmer_size $ont_reads \
 #        output $prefix\_ont.k19.meryl
 
-# Unify databases to exclude low frequency erroneous k-mers - Deprecated - Results in low Q$
-meryl union-sum \
-        threads=$threads \
-        memory=$mem \
-        [ greater-than 1 $prefix\_hifi.k19.meryl ] \
-        [ greater-than 1 $prefix\_ont.k19.meryl ] \
-        output $prefix\_hybrid.meryl
+# Unify databases to exclude low frequency erroneous k-mers - Deprecated - Results in low #Q$
+#meryl union-sum \
+#        threads=$threads \
+#        memory=$mem \
+#        [ greater-than 1 $prefix\_hifi.k19.meryl ] \
+#        [ greater-than 1 $prefix\_ont.k19.meryl ] \
+#        output $prefix\_hybrid.meryl
 
 # Run merqury
 # the first positional is the .meryl output file.
 # the second is the draft assembly.
 # the third is the output file.
 $MERQURY/merqury.sh \
-        $prefix\_hybrid.meryl \
+        $prefix\_hifi.k17.meryl
         $30X_assembly \
-        $50X_assembly \
-        $100X_assembly
-        merqury_hybrid_$prefix
+        merqury_hifi_$prefix
 
 ```
 
