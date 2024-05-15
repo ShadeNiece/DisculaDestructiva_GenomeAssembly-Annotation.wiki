@@ -813,14 +813,11 @@ nano 02_run_merqury.qsh
 #SBATCH --ntasks=10
 #SBATCH --mem=100G
 #SBATCH -A ACF-UTK0032
-#SBATCH --partition=campus
-#SBATCH --qos=campus
-#SBATCH --time=3:00:00
+#SBATCH --partition=campus-bigmem
+#SBATCH --qos=campus-bigmem
+#SBATCH --time=24:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
-
-#eval "$(conda shell.bash hook)"
-#conda activate merqury
 
 # Run settings
 threads=10
@@ -837,16 +834,16 @@ MERQURY="/lustre/isaac/proj/UTK0032/sniece/software/merqury/merqury"
 hifi_path=/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/01_pbtk_bam2fastq
 hifi_reads=$hifi_path/m84046_240504_032440_s3.hifi_reads.bc2024.fastq.gz
 assembly_path=/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/04_bbmap_stats
-30X_assembly=$assembly_path/dd_as111_30x_assembly.hic.p_ctg.gfa
+assembly_30X=$assembly_path/dd_as111_30x_assembly.hic.p_ctg.fasta
 
 # Define file prefix
 prefix="dd_as111_30x"
 
 # Link reads and draft assembly for clarity on what files were processed.
 ln -s $hifi_reads .
-ln -s $30X_assembly .
+ln -s ${assembly_30X} .
 
-# For T2T assemblies, it may be useful to create a hybrid database to remove k-mer errors a$
+# For T2T assemblies, it may be useful to create a hybrid database to remove k-mer errors
 # see https://github.com/arangrhie/T2T-Polish/blob/master/merqury/README.md
 
 # Build hifi-database for meryl
@@ -858,30 +855,14 @@ ln -s $30X_assembly .
         count k=$kmer_size $hifi_reads \
         output $prefix\_hifi.k17.meryl
 
-# ONT - Deprecated - Results in low QV
-#meryl \
-#        threads=$threads \
-#        memory=$mem \
-#        count k=$kmer_size $ont_reads \
-#        output $prefix\_ont.k19.meryl
-
-# Unify databases to exclude low frequency erroneous k-mers - Deprecated - Results in low #Q$
-#meryl union-sum \
-#        threads=$threads \
-#        memory=$mem \
-#        [ greater-than 1 $prefix\_hifi.k19.meryl ] \
-#        [ greater-than 1 $prefix\_ont.k19.meryl ] \
-#        output $prefix\_hybrid.meryl
-
 # Run merqury
 # the first positional is the .meryl output file.
 # the second is the draft assembly.
 # the third is the output file.
 $MERQURY/merqury.sh \
         $prefix\_hifi.k17.meryl
-        $30X_assembly \
+        ${assembly_30X} \
         merqury_hifi_$prefix
-
 ```
 
 ```
