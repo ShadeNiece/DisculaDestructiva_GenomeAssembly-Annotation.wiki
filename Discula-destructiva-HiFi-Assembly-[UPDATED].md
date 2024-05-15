@@ -760,41 +760,91 @@ cd merqury
 export MERQURY=$PWD
 ```
 
-3. Run Merqury
+3. Run `best_k.sh` script to find best k-mer size to use for running merqury
+```
+nano 01_best_kmer.qsh
+```
+
+```
+#!/bin/bash
+#SBATCH --job-name=run_best_kmer
+#SBATCH --nodes=1
+#SBATCH --ntasks=10
+#SBATCH --mem=100G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=1:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+MERQURY="/lustre/isaac/proj/UTK0032/sniece/software/merqury/merqury"
+genome_size=47000000
+
+# Find the best k-mer size for your genome
+
+$MERQURY/best_k.sh \
+       $genome_size \
+       0.001
+```
+
+```
+sbatch 01_best_kmer.qsh
+```
+
+Results: 
+```
+genome: 47000000
+tolerable collision rate: 0.001
+17.7252
+```
+
+I'm going to round down for the k-mer size and specify 17 in the below script.
+
+4. Run Merqury
 ```
 nano run_merqury.qsh
 ```
 
 ```
+#!/bin/bash
+#SBATCH --job-name=run_merqury
+#SBATCH --nodes=1
+#SBATCH --ntasks=10
+#SBATCH --mem=100G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=3:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
 eval "$(conda shell.bash hook)"
 conda activate merqury
 
 # Run settings
 threads=10
 mem=100G
-kmer_size=19
+kmer_size=17
 
 # Set hard-cap for thread resources
 export OMP_NUM_THREADS=$threads
 
 # Set merqury path
-MERQURY="/pickett_flora/software/merqury"
+MERQURY="/lustre/isaac/proj/UTK0032/sniece/software/merqury/merqury"
 
 # Set file paths
-hifi_path=/pickett_flora/projects/ash_longread_genomes/raw_data/raw_data_novogene_HiFi_12.2$
-hifi_reads=$hifi_path/AM_65_m84074_231213_185554_s4.hifi_reads.fastq.gz
-assembly_path=../03_hifiasm
-hap1_assembly=$assembly_path/*0.25.hic.hap1*fasta
-hap2_assembly=$assembly_path/*0.25.hic.hap2*fasta
+hifi_path=/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/01_pbtk_bam2fastq
+hifi_reads=$hifi_path/m84046_240504_032440_s3.hifi_reads.bc2024.fastq.gz
+assembly_path=/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/04_bbmap_stats
+30X_assembly=$assembly_path/dd_as111_30x_assembly.hic.p_ctg.gfa
 
 # Define file prefix
-prefix="AM_65"
+prefix="dd_as111_30x"
 
 # Link reads and draft assembly for clarity on what files were processed.
 ln -s $hifi_reads .
-ln -s $ont_reads .
-ln -s $hap1_assembly .
-ln -s $hap2_assembly .
+ln -s $30X_assembly .
 
 # For T2T assemblies, it may be useful to create a hybrid database to remove k-mer errors a$
 # see https://github.com/arangrhie/T2T-Polish/blob/master/merqury/README.md
@@ -809,11 +859,11 @@ meryl\
         output $prefix\_hifi.k19.meryl
 
 # ONT - Deprecated - Results in low QV
-meryl \
-        threads=$threads \
-        memory=$mem \
-        count k=$kmer_size $ont_reads \
-        output $prefix\_ont.k19.meryl
+#meryl \
+#        threads=$threads \
+#        memory=$mem \
+#        count k=$kmer_size $ont_reads \
+#        output $prefix\_ont.k19.meryl
 
 # Unify databases to exclude low frequency erroneous k-mers - Deprecated - Results in low Q$
 meryl union-sum \
@@ -829,8 +879,9 @@ meryl union-sum \
 # the third is the output file.
 $MERQURY/merqury.sh \
         $prefix\_hybrid.meryl \
-        $hap1_assembly \
-        $hap2_assembly \
+        $30X_assembly \
+        $50X_assembly \
+        $100X_assembly
         merqury_hybrid_$prefix
 
 ```
