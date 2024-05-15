@@ -819,8 +819,8 @@ nano run_merqury.qsh
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
 
-eval "$(conda shell.bash hook)"
-conda activate merqury
+#eval "$(conda shell.bash hook)"
+#conda activate merqury
 
 # Run settings
 threads=10
