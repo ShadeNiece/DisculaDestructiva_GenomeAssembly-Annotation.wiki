@@ -737,30 +737,18 @@ N:3817
 <details><summary> 05c. Merqury (genome assembly evaluation using k-mers) </summary>
 <p>
 
-Installation Directory: `/lustre/isaac/proj/UTK0032/sniece/software/merqury`
 Working Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/05c_merqury_kmer_analysis`
 
 Documentation: [https://github.com/marbl/merqury](https://github.com/marbl/merqury)
 
 Merqury evaluates genome assemblies with k-mers
 
-1. Install Meryl before installing Merqury
+1. Conda install
 ```
-wget https://github.com/marbl/meryl/releases/download/v1.4.1/meryl-1.4.1.Linux-amd64.tar.xz
-tar -xJf meryl-1.4.1.Linux-amd64.tar.xz
-export PATH=/lustre/isaac/proj/UTK0032/sniece/software/merqury/meryl-1.4.1/bin:$PATH
-```
-Check that Meryl is executable from anywhere by typing `meryl`. If installed correctly, this should pop up a help page.
-
-
-2. Install Merqury
-```
-git clone https://github.com/marbl/merqury.git
-cd merqury
-export MERQURY=$PWD
+conda create -n merqury -c bioconda -c conda-forge merqury
 ```
 
-3. Run `best_k.sh` script to find best k-mer size to use for running merqury
+2. Run `best_k.sh` script to find best k-mer size to use for running merqury
 ```
 nano 01_best_kmer.qsh
 ```
@@ -801,7 +789,7 @@ tolerable collision rate: 0.001
 
 I'm going to round down for the k-mer size and specify 17 in the below script.
 
-4. Run Merqury
+3. Run Merqury
 ```
 nano 02_run_merqury.qsh
 ```
