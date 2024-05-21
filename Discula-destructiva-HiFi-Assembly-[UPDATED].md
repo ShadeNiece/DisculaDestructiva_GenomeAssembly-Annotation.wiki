@@ -756,6 +756,15 @@ conda install -c conda-forge r-scales
 conda install -c conda-forge r-tidyverse
 ```
 
+Make a directory for each downsampled iteration and soft link the genome assembly.
+```
+mkdir 30X
+mkdir 50X
+mkdir 100X
+cd 30X
+ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/04_bbmap_stats/dd_as111_30x_assembly.hic.p_ctg.fasta .
+```
+
 2. Run `best_k.sh` script to find best k-mer size to use for running merqury
 ```
 nano 01_best_kmer.qsh
@@ -842,7 +851,7 @@ assembly_path=/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembl
 assembly_30X=$assembly_path/dd_as111_30x_assembly.hic.p_ctg.fasta
 
 # Define file prefix
-prefix="dd_as111_30x"
+prefix="dd_as111_30X"
 
 # Link reads and draft assembly for clarity on what files were processed.
 ln -s $hifi_reads .
