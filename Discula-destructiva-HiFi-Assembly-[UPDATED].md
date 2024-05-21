@@ -815,6 +815,15 @@ nano 02_run_merqury.qsh
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
 
+eval "$(conda shell.bash hook)"
+conda activate merqury
+
+module load R/4.2.0
+Rscript -e "library(scales)"
+Rscript -e "library(ggplot2)"
+Rscript -e "library(argparse)"
+Rscript -e "library(tidyverse)"
+
 # Run settings
 threads=10
 mem=100G
@@ -824,7 +833,7 @@ kmer_size=17
 export OMP_NUM_THREADS=$threads
 
 # Set merqury path
-MERQURY="/lustre/isaac/proj/UTK0032/sniece/software/merqury/merqury"
+#MERQURY="/lustre/isaac/proj/UTK0032/sniece/software/merqury/merqury"
 
 # Set file paths
 hifi_path=/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/01_pbtk_bam2fastq
@@ -845,18 +854,18 @@ ln -s ${assembly_30X} .
 # Build hifi-database for meryl
 # Count 17-mers as estimated by meryl count in step 1
 # HiFi
-/lustre/isaac/proj/UTK0032/sniece/software/merqury/meryl \
-        threads=$threads \
-        memory=$mem \
-        count k=$kmer_size $hifi_reads \
-        output $prefix\_hifi.k17.meryl
+#meryl \
+#        threads=$threads \
+#        memory=$mem \
+#        count k=$kmer_size $hifi_reads \
+#        output $prefix\_hifi.k17.meryl
 
 # Run merqury
 # the first positional is the .meryl output file.
 # the second is the draft assembly.
 # the third is the output file.
-$MERQURY/merqury.sh \
-        $prefix\_hifi.k17.meryl
+merqury.sh \
+	$prefix\_hifi.k17.meryl \
         ${assembly_30X} \
         merqury_hifi_$prefix
 ```
@@ -865,7 +874,9 @@ $MERQURY/merqury.sh \
 sbatch run_merqury.qsh
 ```
 
-Outputs:
+A `.png` was supposed to be generated from the histogram files made, but I was having issues with the R packages being loaded or found properly, so I will come back to that. Regardless, I still have the quality value and stats files that give me information about the completeness and error rate of my assembly.
+
+Examples of outputs that did work:
 
 * merqury_hifi_dd_as111_30x.qv
 ```
@@ -884,7 +895,9 @@ My quality value (71.4636) and error rate (7.13911e-08) for this assembly are gr
 dd_as111_30x_assembly.hic.p_ctg  all  43685248  44163601  98.9169
 ```
 
-Based on the k-mer analysis, my genome has 98.9169% completeness
+Based on the k-mer analysis, my 30X genome has 98.9169% completeness
+
+The remaining merqury k-mer stats will be in this spreadsheet.
 
 </details>
 </p>
