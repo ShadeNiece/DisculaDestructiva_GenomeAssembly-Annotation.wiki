@@ -903,7 +903,7 @@ dd_as111_30x_assembly.hic.p_ctg  all  43685248  44163601  98.9169
 ```
 Based on the k-mer analysis, my 30X genome has 98.9169% completeness
 
-The remaining merqury k-mer stats will be in [this spreadsheet](https://docs.google.com/spreadsheets/d/1FhfEinSs8zWoisZn9Ed65BKP31MQmuHhWFVZW-ddPc0/edit#gid=2072724223).
+The remaining merqury k-mer stats will be in [this spreadsheet](https://docs.google.com/spreadsheets/d/1FhfEinSs8zWoisZn9Ed65BKP31MQmuHhWFVZW-ddPc0/edit#gid=2072724223). After running all 3 iterations, the 100X assembly had the highest quality assessment, so I will be moving forward with the 100X genome from here.
 
 </details>
 </p>
