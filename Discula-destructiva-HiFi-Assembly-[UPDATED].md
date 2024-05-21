@@ -883,25 +883,33 @@ sbatch run_merqury.qsh
 
 A `.png` was supposed to be generated from the histogram files made, but I was having issues with the R packages being loaded or found properly, so I will come back to that. Regardless, I still have the quality value and stats files that give me information about the completeness and error rate of my assembly.
 
-Examples of outputs that did work:
+**Examples of outputs that did work:**
 
 * merqury_hifi_dd_as111_30x.qv
+
+My quality value (71.4636) and error rate (7.13911e-08) for this assembly are great, so this helps verify the integrity of the assembly.
 ```
 dd_as111_30x_assembly.hic.p_ctg  57  46965869  71.4636  7.13911e-08
 ```
+
 1st column. assembly of interest
+
 2nd column. k-mers uniquely found only in the assembly
+
 3rd column. k-mers found in both assembly and the read set
+
 4th column. QV
+
 5th column. Error rate
 
-My quality value (71.4636) and error rate (7.13911e-08) for this assembly are great, so this helps verify the integrity of the assembly. 
+ 
 
 * merqury_hifi_dd_as111_30x.completeness.stats
+
+Based on the k-mer analysis, my 30X genome has 98.9169% completeness
 ```
 dd_as111_30x_assembly.hic.p_ctg  all  43685248  44163601  98.9169
 ```
-Based on the k-mer analysis, my 30X genome has 98.9169% completeness
 
 The remaining merqury k-mer stats will be in [this spreadsheet](https://docs.google.com/spreadsheets/d/1FhfEinSs8zWoisZn9Ed65BKP31MQmuHhWFVZW-ddPc0/edit#gid=2072724223). After running all 3 iterations, the 100X assembly had the highest quality assessment, so I will be moving forward with the 100X genome from here.
 
