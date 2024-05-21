@@ -743,9 +743,17 @@ Documentation: [https://github.com/marbl/merqury](https://github.com/marbl/merqu
 
 Merqury evaluates genome assemblies with k-mers
 
-1. Conda install
+1. Conda install merqury and required dependencies
 ```
 conda create -n merqury -c bioconda -c conda-forge merqury
+```
+```
+pip install argparse
+```
+```
+conda activate merqury
+conda install -c conda-forge r-scales
+conda install -c conda-forge r-tidyverse
 ```
 
 2. Run `best_k.sh` script to find best k-mer size to use for running merqury
