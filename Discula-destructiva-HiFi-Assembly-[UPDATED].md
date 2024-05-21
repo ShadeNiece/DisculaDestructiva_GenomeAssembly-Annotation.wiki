@@ -741,8 +741,6 @@ Working Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeA
 
 Documentation: [https://github.com/marbl/merqury](https://github.com/marbl/merqury)
 
-Merqury evaluates genome assemblies with k-mers
-
 1. Conda install merqury and required dependencies
 ```
 conda create -n merqury -c bioconda -c conda-forge merqury
@@ -891,11 +889,11 @@ Examples of outputs that did work:
 ```
 dd_as111_30x_assembly.hic.p_ctg  57  46965869  71.4636  7.13911e-08
 ```
-1. assembly of interest. Both is combined of the above two
-2. k-mers uniquely found only in the assembly
-3. k-mers found in both assembly and the read set
-4. QV
-5. Error rate
+1st column. assembly of interest
+2nd column. k-mers uniquely found only in the assembly
+3rd column. k-mers found in both assembly and the read set
+4th column. QV
+5th column. Error rate
 
 My quality value (71.4636) and error rate (7.13911e-08) for this assembly are great, so this helps verify the integrity of the assembly. 
 
@@ -903,10 +901,9 @@ My quality value (71.4636) and error rate (7.13911e-08) for this assembly are gr
 ```
 dd_as111_30x_assembly.hic.p_ctg  all  43685248  44163601  98.9169
 ```
-
 Based on the k-mer analysis, my 30X genome has 98.9169% completeness
 
-The remaining merqury k-mer stats will be in this spreadsheet.
+The remaining merqury k-mer stats will be in [this spreadsheet](https://docs.google.com/spreadsheets/d/1FhfEinSs8zWoisZn9Ed65BKP31MQmuHhWFVZW-ddPc0/edit#gid=2072724223).
 
 </details>
 </p>
