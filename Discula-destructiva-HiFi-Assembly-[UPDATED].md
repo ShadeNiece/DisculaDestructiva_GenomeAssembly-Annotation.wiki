@@ -908,6 +908,80 @@ The remaining merqury k-mer stats will be in [this spreadsheet](https://docs.goo
 </details>
 </p>
 
+<details><summary> 06a. FCS-GX: NCBI Contamination Screen </summary>
+<p>
+
+Working directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/06a_FCS-GX`
+Documentation: [https://github.com/ncbi/fcs/wiki/FCS-GX](https://github.com/ncbi/fcs/wiki/FCS-GX)
+
+1. Soft link the primary assemblies
+```
+ln -s ../04_bbmap_stats/*.hic.p_ctg.fasta .
+```
+
+2. Run the NCBI FCS-GX Contamination Screen to detect contamination from foreign organisms in genome sequences
+```
+nano run_fcs-gx.qsh
+```
+
+```
+#!/bin/bash
+#SBATCH --job-name=run_fcs-gx
+#SBATCH --nodes=1
+#SBATCH --ntasks=10
+#SBATCH --mem=100G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus-bigmem
+#SBATCH --qos=campus-bigmem
+#SBATCH --time=24:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate singularity
+
+# I've included the following just to make sure all of the pathing is correct for the sif file
+export FCS_DEFAULT_IMAGE=/home/zsmith10/bin/fcs/fcs-gx.sif
+SOURCE_DB_MANIFEST="https://ftp.ncbi.nlm.nih.gov/genomes/TOOLS/FCS/database/latest/all.mani$
+LOCAL_DB="/pickett_flora/software/FCS/databases"
+
+# Path to database
+GXDB_LOC="/pickett_flora/software/FCS/databases"
+hap1_assembly=$(ls -1 *hap1*)
+hap2_assembly=$(ls -1 *hap2*)
+taxonomy_id=(38872)
+
+mkdir hap1_gx_out hap2_gx_out
+
+# Run FCS-GX Hap1
+python3 /pickett_flora/software/FCS/fcs.py screen genome \
+        --fasta $hap1_assembly \
+        --out-dir ./hap1_gx_out/ \
+        --gx-db "$GXDB_LOC/gxdb" \
+        --tax-id $taxonomy_id \
+        >& ./hap1_gx_out/hap1_fcs.log
+
+# Run FCS-GX Hap2
+python3 /pickett_flora/software/FCS/fcs.py screen genome \
+        --fasta $hap2_assembly \
+        --out-dir ./hap2_gx_out/ \
+        --gx-db "$GXDB_LOC/gxdb" \
+        --tax-id $taxonomy_id \
+        >& ./hap2_gx_out/hap2_fcs.log
+```
+
+```
+sbatch run_fcs-gx.qsh
+```
+
+</details>
+</p>
+
+
+
+
+
+
 
 
 <details><summary> Mitochondrial Genome Assembly </summary>
