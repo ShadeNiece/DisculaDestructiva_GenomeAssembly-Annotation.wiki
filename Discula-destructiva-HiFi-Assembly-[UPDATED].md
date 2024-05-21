@@ -865,6 +865,27 @@ $MERQURY/merqury.sh \
 sbatch run_merqury.qsh
 ```
 
+Outputs:
+
+* merqury_hifi_dd_as111_30x.qv
+```
+dd_as111_30x_assembly.hic.p_ctg  57  46965869  71.4636  7.13911e-08
+```
+1. assembly of interest. Both is combined of the above two
+2. k-mers uniquely found only in the assembly
+3. k-mers found in both assembly and the read set
+4. QV
+5. Error rate
+
+My quality value (71.4636) and error rate (7.13911e-08) for this assembly are great, so this helps verify the integrity of the assembly. 
+
+* merqury_hifi_dd_as111_30x.completeness.stats
+```
+dd_as111_30x_assembly.hic.p_ctg  all  43685248  44163601  98.9169
+```
+
+Based on the k-mer analysis, my genome has 98.9169% completeness
+
 </details>
 </p>
 
