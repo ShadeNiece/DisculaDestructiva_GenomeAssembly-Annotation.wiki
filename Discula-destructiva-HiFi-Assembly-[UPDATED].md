@@ -1065,6 +1065,7 @@ Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_mtgenome`
 * Assembler: [OATK](https://github.com/c-zhou/oatk)
 * I ran OATK on all 3 downsampled versions of my nuclear genomes (30X, 50X, 100X) with lower and higher end syncmer coverages for each.
 * OATK only supports HiFi and Nanopore duplex data. Nanopore simplex and Pacbio CLR are not supported. (as of 5/14/2024)
+* I'm constructing my own mtgenome assembly because there isn't really any related fungi to Discula destructiva that have fungal mtgenomes, so I'd rather construct my own to use for extracting potential mtDNA in the next step.
 
 
 ```
