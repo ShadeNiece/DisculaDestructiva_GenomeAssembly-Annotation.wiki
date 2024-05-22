@@ -920,7 +920,9 @@ The remaining merqury k-mer stats will be in [this spreadsheet](https://docs.goo
 <p>
 
 Working directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/06a_FCS-GX`
+
 Installation directory: `/lustre/isaac/proj/UTK0032/sniece/software/FCS`
+
 Documentation: [https://github.com/ncbi/fcs/wiki/FCS-GX](https://github.com/ncbi/fcs/wiki/FCS-GX)
 
 1. Installation
@@ -943,14 +945,13 @@ LOCAL_DB="$(pwd)"
 
 Check if the database is downloaded successfully to $LOCAL_DB:
 ```
-ls "$LOCAL_DB/gxdb"
+ls "$LOCAL_DB"
 ```
 
 
-
-2. Soft link the primary assemblies
+2. Copy the primary assembly (singularity does noes like linked files)
 ```
-ln -s ../04_bbmap_stats/*.hic.p_ctg.fasta .
+cp ../04_bbmap_stats/dd_as111_100x_assembly.hic.p_ctg.fasta .
 ```
 
 3. Run the NCBI FCS-GX Contamination Screen to detect contamination from foreign organisms in genome sequences
@@ -971,37 +972,26 @@ nano run_fcs-gx.qsh
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
 
-eval "$(conda shell.bash hook)"
-conda activate singularity
-
-# I've included the following just to make sure all of the pathing is correct for the sif file
-export FCS_DEFAULT_IMAGE=/home/zsmith10/bin/fcs/fcs-gx.sif
-SOURCE_DB_MANIFEST="https://ftp.ncbi.nlm.nih.gov/genomes/TOOLS/FCS/database/latest/all.mani$
-LOCAL_DB="/pickett_flora/software/FCS/databases"
+# I've included the following just to make sure all of the pathing is correct for the sif file/database.
+export FCS_DEFAULT_IMAGE=/lustre/isaac/proj/UTK0032/sniece/software/FCS/fcs-gx.sif
+SOURCE_DB_MANIFEST="https://ftp.ncbi.nlm.nih.gov/genomes/TOOLS/FCS/database/latest/all.manifest"
+LOCAL_DB="/lustre/isaac/proj/UTK0032/sniece/software/FCS"
 
 # Path to database
-GXDB_LOC="/pickett_flora/software/FCS/databases"
-hap1_assembly=$(ls -1 *hap1*)
-hap2_assembly=$(ls -1 *hap2*)
-taxonomy_id=(38872)
+GXDB_LOC="/lustre/isaac/proj/UTK0032/sniece/software/FCS"
 
-mkdir hap1_gx_out hap2_gx_out
+# NCBI Tax ID
+taxonomy_id=148313
 
-# Run FCS-GX Hap1
-python3 /pickett_flora/software/FCS/fcs.py screen genome \
-        --fasta $hap1_assembly \
-        --out-dir ./hap1_gx_out/ \
-        --gx-db "$GXDB_LOC/gxdb" \
-        --tax-id $taxonomy_id \
-        >& ./hap1_gx_out/hap1_fcs.log
-
-# Run FCS-GX Hap2
-python3 /pickett_flora/software/FCS/fcs.py screen genome \
-        --fasta $hap2_assembly \
-        --out-dir ./hap2_gx_out/ \
-        --gx-db "$GXDB_LOC/gxdb" \
-        --tax-id $taxonomy_id \
-        >& ./hap2_gx_out/hap2_fcs.log
+for file in *.fasta
+do
+  	python3 /lustre/isaac/proj/UTK0032/sniece/software/FCS/fcs.py screen genome \
+                --fasta $file \
+                --out-dir gx_out \
+                --gx-db "$GXDB_LOC" \
+                --tax-id $taxonomy_id \
+                >& ./$outdir\_screen_fcs.log
+done
 ```
 
 ```
