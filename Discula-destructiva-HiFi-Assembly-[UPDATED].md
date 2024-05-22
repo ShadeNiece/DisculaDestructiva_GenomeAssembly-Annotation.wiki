@@ -1236,7 +1236,87 @@ diff dd_as111_50X_250Xsyncmer/*.mito.ctg.fasta dd_as111_30X_150Xsyncmer/*.mito.c
 <details><summary> Mitochondrial Remove From Nuclear Genome </summary>
 <p>
 
-text
+Working directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/07_mitochondria_filtering`
+
+Mtgenome assembly: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_mtgenome/dd_as111_100X_500Xsyncmer/dd_100X_oatk.mito.ctg.fasta`
+
+1. Soft link the filtered primary assembly (from hifiasm->fcs-gx->fcs-adaptor) and the mtgenome from OATK.
+```
+ln -s ../06b_FCS-ADAPTOR/100X_primary_adaptor_out/cleaned_sequences/dd_as111_100x_assembly.hic.p_ctg.fasta .
+
+ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_mtgenome/dd_as111_100X_500Xsyncmer/dd_100X_oatk.mito.ctg.fasta .
+```
+
+2. Run minimap to align mtgenome and nugenome
+```
+nano run_minimap2mito.qsh
+```
+
+```
+#!/bin/bash
+#SBATCH --job-name=run_minimap2mito
+#SBATCH --nodes=1
+#SBATCH --ntasks=10
+#SBATCH --mem=10G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=condo-ut-genomics
+#SBATCH --qos=genomics
+#SBATCH --time=1:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate minimap2
+
+mitochondrial_genome=(dd_100X_oatk.mito.ctg.fasta)
+primary_in=(dd_as111_100x_assembly.hic.p_ctg.fasta)
+primary_mt_out=$(basename $primary_in | sed 's/.fasta/.mt_alignments.paf/')
+
+# Mitochondrial alignments
+minimap2 \
+        -t 10 \
+        -x asm5 \
+        $primary_in \
+        $mitochondrial_genome \
+        > $primary_mt_out
+```
+```
+sbatch run_minimpa2mito.qsh
+```
+* `.paf` output:
+```
+ctg000001c  232813  95479  232803  -  lcl|ptg000010c  232813  95488  232812  137324  137324  60  tp:A:P  cm:i:13788  s1:i:137324  s2:i:337  dv:f:0.0000  rl:i:0
+ctg000001c  232813  14     95471   -  lcl|ptg000010c  232813  7      95464   95457   95457   60  tp:A:P  cm:i:9561   s1:i:95457   s2:i:407  dv:f:0.0000  rl:i:0
+```
+
+3. Use Meg's python script to pull out contigs with >90% coverage from the PAF alignments
+```
+nano run_find_scaffolds_by_paf_coverage.qsh
+```
+
+```
+#!/bin/bash
+#SBATCH --job-name=run_minimap2mito
+#SBATCH --nodes=1
+#SBATCH --ntasks=10
+#SBATCH --mem=10G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=condo-ut-genomics
+#SBATCH --qos=genomics
+#SBATCH --time=1:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+python3 find_scaffolds_by_paf_coverage.py dd_as111_100x_assembly.hic.p_ctg.mt_alignments.paf > dd_as111_assembly.hic.p_ctg.mt_list.txt
+```
+```
+sbatch run_find_scaffolds_by_paf_coverage.qsh
+```
+* After looking into the generated `.txt` file:
+```
+ctg000001c	232813  95457
+```
+
 
 </details>
 </p>
