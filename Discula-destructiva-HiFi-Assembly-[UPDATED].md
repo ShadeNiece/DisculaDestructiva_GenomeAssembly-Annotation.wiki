@@ -1058,7 +1058,7 @@ sbatch run_fcs-adaptor.qsh
 </p>
 
 
-<details><summary> Mitochondrial Genome Assembly </summary>
+<details><summary> 07. Mitochondrial Genome Assembly </summary>
 <p>
 
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_mtgenome`
@@ -1233,7 +1233,7 @@ diff dd_as111_50X_250Xsyncmer/*.mito.ctg.fasta dd_as111_30X_150Xsyncmer/*.mito.c
 </details>
 
 
-<details><summary> Mitochondrial Remove From Nuclear Genome </summary>
+<details><summary> 07. Mitochondrial Remove From Nuclear Genome </summary>
 <p>
 
 Working directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/07_mitochondria_filtering`
@@ -1316,6 +1316,14 @@ sbatch run_find_scaffolds_by_paf_coverage.qsh
 ```
 ctg000001c	232813  95457
 ```
+
+4. Actually remove the contigs that have >90% coverage between the mt & nu genomes.
+
+Copy the `remove_contigs_by_name.py` script
+```
+cp /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/scripts/remove_contigs_by_name.py ,
+```
+
 
 
 </details>
