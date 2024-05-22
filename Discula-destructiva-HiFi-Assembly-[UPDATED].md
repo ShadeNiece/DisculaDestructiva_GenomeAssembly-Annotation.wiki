@@ -937,7 +937,7 @@ Download the FCS-GX database
 curl -LO https://github.com/peak/s5cmd/releases/download/v2.0.0/s5cmd_2.0.0_Linux-64bit.tar.gz
 tar -xvf s5cmd_2.0.0_Linux-64bit.tar.gz
 
-LOCAL_DB="/lustre/isaac/proj/UTK0032/sniece/software/FCS"
+LOCAL_DB="$(pwd)"
 ./s5cmd  --no-sign-request cp  --part-size 50  --concurrency 50 s3://ncbi-fcs-gx/gxdb/latest/all.* $LOCAL_DB
 ```
 
