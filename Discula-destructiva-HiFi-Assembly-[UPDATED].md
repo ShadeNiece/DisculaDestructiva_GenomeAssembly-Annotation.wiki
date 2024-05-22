@@ -1214,6 +1214,22 @@ Total genome length: 232813
 -----------------------------------------
 ```
 
+I did `diff` on all three assemblies that were the same size in order to see if there were any differences in the actual sequences, but there were no differences. I will move forward with using the assembly for 100X since that's the assembly I'm using for the nuclear genome-just for consistency.
+```
+# 100X vs 50X
+diff dd_as111_100X_500Xsyncmer/*.mito.ctg.fasta dd_as111_50X_250Xsyncmer/*.mito.ctg.fasta
+# 100X vs 30X
+diff dd_as111_100X_500Xsyncmer/*.mito.ctg.fasta dd_as111_30X_150Xsyncmer/*.mito.ctg.fasta
+# 50X vs 30X
+diff dd_as111_50X_250Xsyncmer/*.mito.ctg.fasta dd_as111_30X_150Xsyncmer/*.mito.ctg.fasta
+```
+* This is an example of the output I got for all three. The only difference is the naming convention of the headers-not the actual sequences.
+```
+< >ctg000001c	length=232813 wlength=128978402.0 nv=1 circular=true path=u3-
+---
+> >ctg000001c	length=232813 wlength=77759542.0 nv=1 circular=true path=u3-
+```
+
 </details>
 
 
