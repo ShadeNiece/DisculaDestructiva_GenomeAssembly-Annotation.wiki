@@ -916,18 +916,44 @@ The remaining merqury k-mer stats will be in [this spreadsheet](https://docs.goo
 </details>
 </p>
 
-<details><summary> 06a. FCS-GX: NCBI Contamination Screen </summary>
+<details><summary> 06a. FCS-GX (v3.4.0-1): NCBI Contamination Screen </summary>
 <p>
 
 Working directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/06a_FCS-GX`
+Installation directory: `/lustre/isaac/proj/UTK0032/sniece/software/FCS`
 Documentation: [https://github.com/ncbi/fcs/wiki/FCS-GX](https://github.com/ncbi/fcs/wiki/FCS-GX)
 
-1. Soft link the primary assemblies
+1. Installation
+Download FCS-GX
+```
+curl -LO https://github.com/ncbi/fcs/raw/main/dist/fcs.py
+curl https://ftp.ncbi.nlm.nih.gov/genomes/TOOLS/FCS/releases/latest/fcs-gx.sif -Lo fcs-gx.sif
+export FCS_DEFAULT_IMAGE=/lustre/isaac/proj/UTK0032/sniece/software/FCS/fcs-gx.sif
+# see which version is installed: singularity inspect fcs-gx.sif
+```
+
+Download the FCS-GX database
+```
+curl -LO https://github.com/peak/s5cmd/releases/download/v2.0.0/s5cmd_2.0.0_Linux-64bit.tar.gz
+tar -xvf s5cmd_2.0.0_Linux-64bit.tar.gz
+
+LOCAL_DB="/lustre/isaac/proj/UTK0032/sniece/software/FCS"
+./s5cmd  --no-sign-request cp  --part-size 50  --concurrency 50 s3://ncbi-fcs-gx/gxdb/latest/all.* $LOCAL_DB
+```
+
+Check if the database is downloaded successfully to $LOCAL_DB:
+```
+ls "$LOCAL_DB/gxdb"
+```
+
+
+
+2. Soft link the primary assemblies
 ```
 ln -s ../04_bbmap_stats/*.hic.p_ctg.fasta .
 ```
 
-2. Run the NCBI FCS-GX Contamination Screen to detect contamination from foreign organisms in genome sequences
+3. Run the NCBI FCS-GX Contamination Screen to detect contamination from foreign organisms in genome sequences
 ```
 nano run_fcs-gx.qsh
 ```
