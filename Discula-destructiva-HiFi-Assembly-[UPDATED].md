@@ -916,7 +916,7 @@ The remaining merqury k-mer stats will be in [this spreadsheet](https://docs.goo
 </details>
 </p>
 
-<details><summary> 06a. FCS-GX (v3.4.0-1): NCBI Contamination Screen </summary>
+<details><summary> 06a. FCS-GX (v0.5.0): NCBI Contamination Screen </summary>
 <p>
 
 Working directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/06a_FCS-GX`
@@ -1002,10 +1002,60 @@ sbatch run_fcs-gx.qsh
 </p>
 
 
+<details><summary> 06b. FCS-ADAPTOR (v0.5.0): NCBI Contamination Screen </summary>
+<p>
+
+Working directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/06b_FCS-ADAPTOR`
+
+Installation directory: `/lustre/isaac/proj/UTK0032/sniece/software/FCS`
+
+Documentation: [https://github.com/ncbi/fcs/wiki/FCS-adaptor-quickstart](https://github.com/ncbi/fcs/wiki/FCS-adaptor-quickstart)
+
+1. Installation
+Download FCS-adaptor
+```
+curl -LO https://github.com/ncbi/fcs/raw/main/dist/run_fcsadaptor.sh
+chmod 755 run_fcsadaptor.sh
+curl https://ftp.ncbi.nlm.nih.gov/genomes/TOOLS/FCS/releases/latest/fcs-adaptor.sif -Lo fcs-adaptor.sif
+# see which version is installed: singularity inspect fcs-adaptor.sif
+```
+
+```
+cp ../04_bbmap_stats/dd_as111_100x_assembly.hic.p_ctg.fasta .
+mkdir 100X_primary_adaptor_out
+```
+
+```
+nano run_fcs-adaptor.qsh
+```
+
+```
+#!/bin/bash
+#SBATCH --job-name=run_fcs-adaptor
+#SBATCH --nodes=1
+#SBATCH --ntasks=10
+#SBATCH --mem=100G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus-bigmem
+#SBATCH --qos=campus-bigmem
+#SBATCH --time=24:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+# Run FCS-adaptor
+primary=$(ls -l *p*fasta)
+echo $primary
+
+/lustre/isaac/proj/UTK0032/sniece/software/FCS/run_fcsadaptor.sh --fasta-input $primary --output-dir 100X_primary_adaptor_out --euk --container-engine singularity --image fcs-adaptor.sif
+```
+
+```
+sbatch run_fcs-adaptor.qsh
+```
 
 
-
-
+</details>
+</p>
 
 
 <details><summary> Mitochondrial Genome Assembly </summary>
