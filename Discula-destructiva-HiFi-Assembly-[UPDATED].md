@@ -998,6 +998,13 @@ done
 sbatch run_fcs-gx.qsh
 ```
 
+* This took just over 8 hours to run but run time can vary, so don't panic (anybody in the future who may be looking at this) if yours takes a while.
+* Outputs:
+```
+/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/06a_FCS-GX/gx_out/dd_as111_100x_assembly.hic.p_ctg.148313.fcs_gx_report.txt
+```
+There were no hits, so we're contamination free as far as other organismal DNA goes!
+
 </details>
 </p>
 
@@ -1051,6 +1058,11 @@ echo $primary
 
 ```
 sbatch run_fcs-adaptor.qsh
+```
+
+* Output file with cleaned adaptor sequences:
+```
+/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/06b_FCS-ADAPTOR/100X_primary_adaptor_out/cleaned_sequences/dd_as111_100x_assembly.hic.p_ctg.fasta
 ```
 
 
@@ -1249,7 +1261,7 @@ ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_mtgenome/dd_as111_100
 
 2. Run minimap to align mtgenome and nugenome
 ```
-nano run_minimap2mito.qsh
+nano 01_run_minimap2mito.qsh
 ```
 
 ```
@@ -1281,7 +1293,7 @@ minimap2 \
         > $primary_mt_out
 ```
 ```
-sbatch run_minimpa2mito.qsh
+sbatch 01_run_minimpa2mito.qsh
 ```
 * `.paf` output:
 ```
@@ -1291,7 +1303,7 @@ ctg000001c  232813  14     95471   -  lcl|ptg000010c  232813  7      95464   954
 
 3. Use Meg's python script to pull out contigs with >90% coverage from the PAF alignments
 ```
-nano run_find_scaffolds_by_paf_coverage.qsh
+nano 02_run_find_scaffolds_by_paf_coverage.qsh
 ```
 
 ```
@@ -1310,7 +1322,7 @@ nano run_find_scaffolds_by_paf_coverage.qsh
 python3 find_scaffolds_by_paf_coverage.py dd_as111_100x_assembly.hic.p_ctg.mt_alignments.paf > dd_as111_assembly.hic.p_ctg.mt_list.txt
 ```
 ```
-sbatch run_find_scaffolds_by_paf_coverage.qsh
+sbatch 02_run_find_scaffolds_by_paf_coverage.qsh
 ```
 * After looking into the generated `.txt` file:
 ```
@@ -1321,9 +1333,39 @@ ctg000001c	232813  95457
 
 Copy the `remove_contigs_by_name.py` script
 ```
-cp /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/scripts/remove_contigs_by_name.py ,
+cp /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/scripts/remove_contigs_by_name.py .
 ```
 
+```
+nano 03_remove_contigs_by_name.qsh
+```
+
+```
+#!/bin/bash
+#SBATCH --job-name=run_minimap2mito
+#SBATCH --nodes=1
+#SBATCH --ntasks=10
+#SBATCH --mem=10G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=condo-ut-genomics
+#SBATCH --qos=genomics
+#SBATCH --time=1:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+#primary_mito_list=$(ls -1 *p*list.txt)
+#primary_fasta=$(basename $primary_organelle_list | sed 's/.mt_list.txt/.fasta/')
+
+#python remove_contigs_by_name.py $primary_mito_list $primary_fasta
+python ./remove_contigs_by_name.py dd_as111_assembly.hic.p_ctg.mt_list.txt dd_as111_100x_assembly.hic.p_ctg.fasta
+```
+
+```
+sbatch 03_remove_contigs_by_name.qsh
+```
+
+* you should generate a `.fasta.filtered` file that represents the nuclear genome assembly that has mtDNA filtered out.
+* you should be able to look at the size of the file and grep the number of bases to ensure that the difference in bases of the filtered and unfiltered file match the number you obtained from the `02_run_find_scaffolds_by_paf_coverage.qsh` script
 
 
 </details>
