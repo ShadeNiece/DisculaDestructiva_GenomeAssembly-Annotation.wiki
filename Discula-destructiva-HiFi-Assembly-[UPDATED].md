@@ -1288,18 +1288,14 @@ primary_mt_out=$(basename $primary_in | sed 's/.fasta/.mt_alignments.paf/')
 minimap2 \
         -t 10 \
         -x asm5 \
-        $primary_in \
         $mitochondrial_genome \
+        $primary_in \
         > $primary_mt_out
 ```
 ```
 sbatch 01_run_minimpa2mito.qsh
 ```
-* `.paf` output:
-```
-ctg000001c  232813  95479  232803  -  lcl|ptg000010c  232813  95488  232812  137324  137324  60  tp:A:P  cm:i:13788  s1:i:137324  s2:i:337  dv:f:0.0000  rl:i:0
-ctg000001c  232813  14     95471   -  lcl|ptg000010c  232813  7      95464   95457   95457   60  tp:A:P  cm:i:9561   s1:i:95457   s2:i:407  dv:f:0.0000  rl:i:0
-```
+
 
 3. Use Meg's python script to pull out contigs with >90% coverage from the PAF alignments
 ```
@@ -1308,7 +1304,7 @@ nano 02_run_find_scaffolds_by_paf_coverage.qsh
 
 ```
 #!/bin/bash
-#SBATCH --job-name=run_minimap2mito
+#SBATCH --job-name=find_scaffolds_by_paf_cvg
 #SBATCH --nodes=1
 #SBATCH --ntasks=10
 #SBATCH --mem=10G
@@ -1319,14 +1315,46 @@ nano 02_run_find_scaffolds_by_paf_coverage.qsh
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
 
-python3 find_scaffolds_by_paf_coverage.py dd_as111_100x_assembly.hic.p_ctg.mt_alignments.paf > dd_as111_assembly.hic.p_ctg.mt_list.txt
+primary_in=$(ls *p*paf)
+primary_out=$(basename $primary_in | sed 's/.mt_alignments.paf/.mt_list.txt/')
+
+python3 ./find_scaffolds_by_paf_coverage.py $primary_in > $primary_out
 ```
 ```
 sbatch 02_run_find_scaffolds_by_paf_coverage.qsh
 ```
 * After looking into the generated `.txt` file:
 ```
-ctg000001c	232813  95457
+lcl|ptg000010c  232813  232781
+```
+
+find_scaffolds_by_paf_coverage.py
+```
+import re, sys, getopt
+import pandas as pd
+
+##---------------------------------------------------------------------
+##--- MAIN BODY -----
+##---------------------------------------------------------------------
+paf_file = str(sys.argv[1])
+percent_cov = .20
+
+paf_df = pd.read_csv(paf_file, sep='\t')
+paf_df.columns = ['query','qlen','qstart','qend','strand','target','targetlen','targetstart','targetend','matches','alnlen','mqual','a1','a2','a3','a4','a5','a6']
+paf_df_reduced = paf_df[['query','qlen','alnlen']]
+
+#print(paf_df_reduced)
+
+for name, group in paf_df_reduced.groupby('query'):
+    qlen = group.iat[0,1]
+    alnsum = group['alnlen'].sum()
+    #print(name)
+    #print(group)
+    #print(qlen)
+    #print(alnsum)
+    #print('\n')
+    if float(alnsum) > float(qlen * percent_cov):
+        print(name+"\t"+str(qlen)+"\t"+str(alnsum))
 ```
 
 4. Actually remove the contigs that have >90% coverage between the mt & nu genomes.
@@ -1342,7 +1370,7 @@ nano 03_remove_contigs_by_name.qsh
 
 ```
 #!/bin/bash
-#SBATCH --job-name=run_minimap2mito
+#SBATCH --job-name=remove_mt_contigs
 #SBATCH --nodes=1
 #SBATCH --ntasks=10
 #SBATCH --mem=10G
@@ -1353,20 +1381,66 @@ nano 03_remove_contigs_by_name.qsh
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
 
-#primary_mito_list=$(ls -1 *p*list.txt)
-#primary_fasta=$(basename $primary_organelle_list | sed 's/.mt_list.txt/.fasta/')
 
-#python remove_contigs_by_name.py $primary_mito_list $primary_fasta
-python ./remove_contigs_by_name.py dd_as111_assembly.hic.p_ctg.mt_list.txt dd_as111_100x_assembly.hic.p_ctg.fasta
+primary_mito_list=$(ls *p*list.txt)
+primary_fasta=$(basename $primary_mito_list | sed 's/.mt_list.txt/.fasta/')
+
+python3 ./remove_contigs_by_name.py $primary_mito_list $primary_fasta
 ```
 
 ```
 sbatch 03_remove_contigs_by_name.qsh
 ```
 
-* you should generate a `.fasta.filtered` file that represents the nuclear genome assembly that has mtDNA filtered out.
+* you should generate a `mt-filtered.fasta` file that represents the nuclear genome assembly that has mtDNA filtered out.
 * you should be able to look at the size of the file and grep the number of bases to ensure that the difference in bases of the filtered and unfiltered file match the number you obtained from the `02_run_find_scaffolds_by_paf_coverage.qsh` script
 
+remove_contigs_by_name.py
+```
+#!/data/apps/python/3.2.1/bin/python
+import re, sys, getopt, os
+from Bio import SeqIO
+
+list_file = str(sys.argv[1])
+print("List file is ", list_file)
+
+fasta_file = str(sys.argv[2])
+print("Fasta file is ", fasta_file)
+
+fasta_file_no_ext=os.path.splitext(fasta_file)[0]
+new_fasta_file = fasta_file_no_ext+'_mt-filtered.fasta'
+
+##-----------------------
+## Get id list
+idlist = []
+with open(list_file) as f:
+        for line in f:
+                line = line.strip().split()
+                idlist.append(line[0])
+f.close
+
+#print(idlist)
+
+####-----------------------
+### Iterate fasta file
+
+inhandle = open(fasta_file)
+outhandle = open(new_fasta_file, "w")
+count = 0
+
+for record in SeqIO.parse(inhandle, "fasta") :
+        id = record.id
+        id = re.sub('probe:Soybean:', '', id)
+        id = re.sub(':\d+:\d+;$', '', id)
+        #print id
+        if not id in idlist:
+                count += SeqIO.write(record, outhandle, "fasta")
+
+inhandle.close()
+outhandle.close()
+
+print("%d sequences output" % count)
+```
 
 </details>
 </p>
