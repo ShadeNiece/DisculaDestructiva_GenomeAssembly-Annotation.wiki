@@ -1337,7 +1337,7 @@ import pandas as pd
 ##--- MAIN BODY -----
 ##---------------------------------------------------------------------
 paf_file = str(sys.argv[1])
-percent_cov = .20
+percent_cov = .90
 
 paf_df = pd.read_csv(paf_file, sep='\t')
 paf_df.columns = ['query','qlen','qstart','qend','strand','target','targetlen','targetstart','targetend','matches','alnlen','mqual','a1','a2','a3','a4','a5','a6']
