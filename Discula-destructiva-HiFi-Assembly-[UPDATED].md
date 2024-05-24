@@ -1323,7 +1323,7 @@ python3 ./find_scaffolds_by_paf_coverage.py $primary_in > $primary_out
 ```
 sbatch 02_run_find_scaffolds_by_paf_coverage.qsh
 ```
-* After looking into the generated `.txt` file:
+* After looking into the generated `_list.txt` file:
 ```
 lcl|ptg000010c  232813  232781
 ```
@@ -1393,7 +1393,7 @@ sbatch 03_remove_contigs_by_name.qsh
 ```
 
 * you should generate a `mt-filtered.fasta` file that represents the nuclear genome assembly that has mtDNA filtered out.
-* you should be able to look at the size of the file and grep the number of bases to ensure that the difference in bases of the filtered and unfiltered file match the number you obtained from the `02_run_find_scaffolds_by_paf_coverage.qsh` script
+* the slurm output file states that 9 sequences (contigs/scaffolds in this case) were output (originally started with 10 contigs/scaffolds)
 
 remove_contigs_by_name.py
 ```
@@ -1441,6 +1441,175 @@ outhandle.close()
 
 print("%d sequences output" % count)
 ```
+
+5. Run bbmap stats
+```
+nano 04_run_bbmap_stats.qsh 
+```
+
+```
+#!/bin/bash
+#SBATCH --job-name=run_bbmap_stats
+#SBATCH --nodes=1
+#SBATCH --ntasks=10
+#SBATCH --mem=10G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=5:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate bbmap
+
+# Initialize the output file
+output_file="assembly_bbmap_stats.txt"
+echo "" > $output_file
+
+# Loop through each FASTA file and append the stats to the output file
+for file in *.fasta*
+do
+        # Print the filename to the output file
+        echo $file >> $output_file
+        
+        # Generate stats for the current file and append to the output file
+        /nfs/home/lwy647/.conda/envs/bbmap/bin/stats.sh -Xmx20g \
+                in=$file \
+                >> $output_file
+done
+```
+
+```
+bash 04_run_bbmap_stats.qsh
+```
+
+* Output:
+```
+dd_100X_oatk.mito.ctg.fasta
+A	C	G	T	N	IUPAC   Other   GC	GC_stdev
+0.3371  0.1771  0.1461  0.3397  0.0000  0.0001  0.0002  0.3232  0.0000
+
+Main genome scaffold total:             1
+Main genome contig total:               1
+Main genome scaffold sequence total:    0.233 MB
+Main genome contig sequence total:      0.233 MB        0.001% gap
+Main genome scaffold N/L50:             1/232.874 KB
+Main genome contig N/L50:               1/232.871 KB
+Main genome scaffold N/L90:             1/232.874 KB
+Main genome contig N/L90:               1/232.871 KB
+Max scaffold length:                    232.874 KB
+Max contig length:                      232.871 KB
+Number of scaffolds > 50 KB:            1
+% main genome in scaffolds > 50 KB:     100.00%
+
+
+Minimum         Number          Number          Total           Total           Scaffold
+Scaffold        of              of              Scaffold        Contig          Contig
+Length          Scaffolds       Contigs         Length          Length          Coverage
+--------        --------------  --------------  --------------  --------------  --------
+    All                      1               1         232,874         232,871   100.00%
+ 100 KB                      1               1         232,874         232,871   100.00%
+
+
+dd_as111_100x_assembly.hic.p_ctg.fasta
+A	C	G	T	N	IUPAC   Other   GC	GC_stdev
+0.2503  0.2493  0.2496  0.2508  0.0000  0.0000  0.0000  0.4989  0.0533
+
+Main genome scaffold total:             10
+Main genome contig total:               10
+Main genome scaffold sequence total:    46.885 MB
+Main genome contig sequence total:      46.885 MB       0.000% gap
+Main genome scaffold N/L50:             4/5.597 MB
+Main genome contig N/L50:               4/5.597 MB
+Main genome scaffold N/L90:             7/4.388 MB
+Main genome contig N/L90:               7/4.388 MB
+Max scaffold length:                    8.889 MB
+Max contig length:                      8.889 MB
+Number of scaffolds > 50 KB:            10
+% main genome in scaffolds > 50 KB:     100.00%
+
+
+Minimum         Number          Number          Total           Total           Scaffold
+Scaffold        of              of              Scaffold        Contig          Contig
+Length          Scaffolds       Contigs         Length          Length          Coverage
+--------        --------------  --------------  --------------  --------------  --------
+    All                     10              10      46,885,455      46,885,455   100.00%
+ 100 KB                     10              10      46,885,455      46,885,455   100.00%
+ 250 KB                      9               9      46,652,642      46,652,642   100.00%
+ 500 KB                      9               9      46,652,642      46,652,642   100.00%
+   1 MB                      9               9      46,652,642      46,652,642   100.00%
+ 2.5 MB                      8               8      45,091,367      45,091,367   100.00%
+   5 MB                      5               5      33,288,030      33,288,030   100.00%
+
+
+dd_as111_100x_assembly.hic.p_ctg_mt-filtered.fasta
+A	C	G	T	N	IUPAC   Other   GC	GC_stdev
+0.2499  0.2499  0.2499  0.2503  0.0000  0.0000  0.0000  0.4998  0.0120
+
+Main genome scaffold total:             9
+Main genome contig total:               9
+Main genome scaffold sequence total:    46.653 MB
+Main genome contig sequence total:      46.653 MB       0.000% gap
+Main genome scaffold N/L50:             4/5.597 MB
+Main genome contig N/L50:               4/5.597 MB
+Main genome scaffold N/L90:             7/4.388 MB
+Main genome contig N/L90:               7/4.388 MB
+Max scaffold length:                    8.889 MB
+Max contig length:                      8.889 MB
+Number of scaffolds > 50 KB:            9
+% main genome in scaffolds > 50 KB:     100.00%
+
+
+Minimum         Number          Number          Total           Total           Scaffold
+Scaffold        of              of              Scaffold        Contig          Contig
+Length          Scaffolds       Contigs         Length          Length          Coverage
+--------        --------------  --------------  --------------  --------------  --------
+    All                      9               9      46,652,642      46,652,642   100.00%
+  25 KB                      9               9      46,652,642      46,652,642   100.00%
+  50 KB                      9               9      46,652,642      46,652,642   100.00%
+ 100 KB                      9               9      46,652,642      46,652,642   100.00%
+ 250 KB                      9               9      46,652,642      46,652,642   100.00%
+ 500 KB                      9               9      46,652,642      46,652,642   100.00%
+   1 MB                      9               9      46,652,642      46,652,642   100.00%
+ 2.5 MB                      8               8      45,091,367      45,091,367   100.00%
+   5 MB                      5               5      33,288,030      33,288,030   100.00%
+```
+
+
+6. I made a script to count the number of different bases between the filtered and unfiltered genome assemblies.
+
+```
+nano 05_calc_base_diff_filtered_vs_unfiltered.qsh
+```
+
+```
+file1=(*filtered.fasta)
+file2=(*hic.p_ctg.fasta)
+
+count1=$(grep -v '^>' $file1 | tr -d '\n' | wc -c)
+
+count2=$(grep -v '^>' $file2 | tr -d '\n' | wc -c)
+
+difference=$((count1 - count2))
+
+echo "Difference in number of bases: $difference"
+
+# "grep -v '^>'"  filters out lines that start with >, which are the header lines in a FASTA file
+# "tr -d '\n'" removes all newline characters from the remaining lines. This concatenates all sequence lines into a single continuous line.
+# "wc -c" counts the number of characters in the resulting single line, which corresponds to the total number of bases.
+
+```
+
+```
+bash 05_calc_base_diff_filtered_vs_unfiltered.qsh
+```
+
+* Output: 
+```
+Difference in number of bases: -232813
+```
+* this corresponds the the size of my mitochondrial genome, so it appears that the entire mitochondrial genome was pulled out of my genome assembly.
 
 </details>
 </p>
