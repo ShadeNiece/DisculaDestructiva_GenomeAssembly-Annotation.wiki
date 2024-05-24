@@ -1609,7 +1609,6 @@ bash 05_calc_base_diff_filtered_vs_unfiltered.qsh
 ```
 Difference in number of bases: -232813
 ```
-* this corresponds the the size of my mitochondrial genome, so it appears that the entire mitochondrial genome was pulled out of my genome assembly.
 
 </details>
 </p>
