@@ -1862,133 +1862,207 @@ dd_as111_100x_assembly.hic.p_ctg_mt-filtered  all  43477418  44163601  98.4463
 </details>
 </p>
 
+ 
+<details><summary> TYAHS: Hi-C Scaffolding </summary>
 
 
-
-
-
-<details><summary> Juicer: Hi-C contacts </summary>
-<p>
-
-I am going to be moving from ISAAC-NG to Centaur because Juicer is already installed there, and Juicer is not the easiest thing to install to begin with.
-Directory in Centaur:`/pickett_centaur/project/lwy647/discula_genome_assembly/analysis/01_juicer`
-
-I'm going to be using the [wrapper](https://github.com/statonlab/StatonLabDocs/wiki/Testing-Ash-HiFi-Assemblies-(Novogene-Data-%E2%80%90-1.19.23)) that Zane Smith created for Juicer and adapting it for use on Centaur. The script requires that your assemblies have the ".fasta" suffix and that your HiC reads have the "R1.fastq.gz" and "R2.fastq.gz" suffixes.
-
-
- (don't forget to make a screen session)
+Directory:`/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/09_yahs`
 
 ```
-nano run_juicer.sh
+nano run_step1_map_HiC2Draft.qsh
 ```
-
 ```
-# This script assumes your assemblies are in fasta format and have the ".fasta" extension. If you are using the ".fa" extension, either rename your files
-# or replace your file extensions in the scripts below.
+# Dependencies
+# 1. openjdk - java
+# 2. picard
+# 3. bwa-mem2
+# 4. samtools
 
-##################
-##### Set-Up #####
-##################
+# Load environment
+eval "$(conda shell.bash hook)"
+conda activate yahs
 
-##########################################################################################################################################
-# Enter your paths **not including file names** in the empty parantheses below. Also, **do not** include a trailing slash.
-# Example:
-#path2fastas=(/pickett_flora/projects/ash_longread_genomes/hifi_assemblies/hifi_novogene_12.2023/analysis/08_remove_mitochondria)
+###############################################################################################################
+# Edit the following lines
+###############################################################################################################
+# Path to hic files
+path2hic="/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/raw_data/dd_hic_raw"
+# Absolute path to draft assemblies
+path2drafts="/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/07_mitochondria_filtering/*_mt-filtered.fasta"
 
-# Enter path to fasta assemblies here.
-path2fastas=(/pickett_centaur/project/lwy647/discula_genome_assembly/analysis/01_juicer)
-# Enter path to raw hic reads here.
-path2hic_reads=(/pickett_centaur/project/lwy647/discula_genome_assembly/raw_data/Hi-C/results/23ddas111_1327064/Hi-C)
+################################################################################################################
 
-###########################################################################################################################################
+# Link files
+mkdir hic_fastq draft_assemblies
+echo "Linking $path2hic/*fastq.gz into hic_fastq"
+ln -s $path2hic/*fastq.gz ./hic_fastq
+echo "Linking $path2drafts/*_mt-filtered.fasta draft_assemblies into draft_assemblies"
+ln -s $path2drafts ./draft_assemblies
 
-# Establish filepathing (no action required)
-hap1=($path2fastas/*.p_ctg.fasta)
-hic_R1=($path2hic_reads/*R1.fastq.gz)
-hic_R2=($path2hic_reads/*R2.fastq.gz)
+# Draft genome & index - Primary
+contigs_ref_primary=($(ls -1 draft_assemblies/*.p*.fasta))
+contigs_fai_primary =($(echo "$path2primary/${contigs_ref_primary}.fai"))
+contigs_bwa_primary =($(echo "$path2primary/${contigs_ref_primary}.bwt.2bit.64"))
 
-# Establish arguments for juicer proper
-project_dir=($(pwd))
-hap1_juicer=($(basename $hap1))
-base_hap1_juicer=($(basename $hap1 | sed 's/.fasta//'))
-base_hap2_juicer=($(basename $hap2 | sed 's/.fasta//'))
+# Draft genome & index - Hap2
+#contigs_ref_2=($(ls -1 draft_assemblies/*.hap2*.fasta))
+#contigs_fai_2=($(echo "$draft_assemblies/${contigs_ref_2}.fai"))
+#contigs_bwa_2=($(echo "$draft_assemblies/${contigs_ref_2}.bwt.2bit.64"))
 
-## Add juicer to path
-export PATH=$PATH:/pickett_centaur/software/juicer-1.6/CPU/juicer.sh
+# Raw HiC reads
+read_1=($(ls -1 hic_fastq/*_R1.fastq.gz))
+read_2=($(echo "$read_1" | sed 's/_R1.fastq.gz/_R2.fastq.gz/'))
 
-# Load dependencies: BWA & Java
-spack load bwa
-spack load /wgx2dcw
+# BAM names
+bam_out_primary=($(echo "$contigs_ref_primary" | sed 's/.fasta/.bam/'))
+#bam_out_2=($(echo "$contigs_ref_2" | sed 's/.fasta/.bam/'))
+base_primary=($(echo "$contigs_ref_primary" | sed 's/.fasta//'))
+#base_2=($(echo "$contigs_ref_2" | sed 's/.fasta//'))
 
-# Create directory structure
-mkdir references
-mkdir restriction_sites
-mkdir fastq
-
-# Link Juicer scripts and executable
-## The following have already been performed on Flora.
-ln -s /pickett_centaur/software/juicer-1.6/CPU scripts
-wget https://s3.amazonaws.com/hicfiles.tc4ga.com/public/juicer/juicer_tools_1.22.01.jar
-mv juicer_tools_1.22.01.jar scripts/common/
-ln -s juicer_tools_1.22.01.jar juicer_tools.jar
-
-# Link files to their respective directories.
-## Assmeblies go in restriction_sites directory
-ln -s $hap1 references
-
-## HiC reads go in the fastq directory.
-ln -s $hic_R1 fastq
-ln -s $hic_R2 fastq
-
-# Index assemblies
-if [ -e "$project_dir/references/$hap1_juicer.amb" ]
+# Index scaffolded reference - Primary
+if [ -e $contigs_fai_primary && $contigs_bwa_primary ]
 then
-    	echo "Indexes found. Skipping to restriction site identification."
+        echo "Found draft genome index. Skipping bwa-mem2 and samtools indexing."
 else
-    	for fasta in references/*fasta
-        do
-          	bwa index $fasta
-        done
+        samtools faidx $contigs_ref_primary
+        bwa-mem2 index $contigs_ref_primary
 fi
 
-##################
-#### Workflow ####
-##################
+# Index scaffolded reference - Hap2
+#if [ -e $contigs_fai_2 && $contigs_bwa_2 ]
+#then
+#        echo "Found draft genome indexes. Skipping bwa-mem2 and samtools indexing."
+#else
+#        samtools faidx $contigs_ref_2
+#        bwa-mem2 index $contigs_ref_2
+#fi
+#
+echo "The following files are being used for analysis."
+echo "Draft Genome: $contigs_ref_primary"
+echo "Draft Genome Samtool Index: $contigs_fai_primary"
+echo "Draft Genome BWA Index: $contigs_bwa_primary"
+echo "HiC Read 1: $read_1"
+echo "HiC Read 2: $read_2"
 
-# 01. Identify restriction sites
-for fasta in references/*fasta
-do
-       base=$(basename $fasta | sed 's/.fasta//')
-       echo "Executed command: python3 /pickett_flora/software/juicer-1.6/misc/generate_site_positions.py DpnII $base $fasta"
-       python3 /pickett_centaur/software/juicer-1.6/misc/generate_site_positions.py DpnII restriction_sites/$base $fasta
-done
+# Map HiC to Reference & output as BAM - parameters taken from juicer
+# processes 320000000 in each batch for reproducibility regardless of thread count
+# -S - skip mate rescue
+# -P - skip pairing (mate rescue performed unless -S also in use)
+# -5 - for split alignment, take the alignment with the smallest coordinate as primary
+# -M - mark shorter split hits as secondary
 
-# 02 Estimate chromosome sizes
-for file in restriction_sites/*DpnII.txt
-do
-  	base=$(basename $file | sed 's/.txt//')
-        awk 'BEGIN{OFS="\t"}{print $1, $NF}' $file > restriction_sites/$base.chrom.size
-done
+bwa-mem2 mem \
+        -K 320000000 \
+        -SP5M \
+        -t 60 \
+        $contigs_ref_primary \
+        $read_1 \
+        $read_2 \
+        | samtools view -bSh > $bam_out_primary
 
-# 03. Juicer - Hap1
-/pickett_centaur/software/juicer-1.6/CPU/juicer.sh \
-    -g $base_hap1_juicer \
-    -t 20 \
-    -d $project_dir \
-    -D $project_dir \
-    -z references/$hap1_juicer \
-    -p restriction_sites/$base_hap1_juicer\_DpnII.chrom.size \
-    -y restriction_sites/$base_hap1_juicer\_DpnII.txt \
-    >& $base_hap1_juicer.juicer.out && \
-# Rename aligned directory in preparation for hap2
-mv aligned hap1_aligned
+# Samtools
+# Ref1: https://www.researchgate.net/post/Samtools_markdup_for_duplicate_removal_or_Picard
+# Ref2: https://www.htslib.org/algorithms/duplicate.html
+# Sort by name, rather than position
 
-# Run juicer clean-up scripts
-./scripts/common/cleanup.sh
+samtools sort \
+        -@ 30 \
+        -n \
+        -o ${base_primary}_namesorted.bam \
+        $bam_out_primary
+
+# Add ms and MC tags for markdup to use later
+samtools fixmate \
+        -m \
+        ${base_primary}_namesorted.bam \
+        ${base_primary}_namesorted_fixmate.bam
+
+# Markdup needs position order
+samtools sort \
+        -o ${base_primary}_namesorted_fixmate_positionsort.bam \
+        ${base_primary}_namesorted_fixmate.bam
+
+# Finally mark duplicates. Use -r flag to remove duplicates, and -s to print stats.
+samtools markdup \
+        -s \
+        ${base_primary}_namesorted_fixmate_positionsort.bam \
+        ${base_primary}_sorted_markdups.bam
+
+# Add read groups
+picard \
+        AddOrReplaceReadGroups \
+        I=${base_primary}_sorted_markdups.bam \
+        O=${base_primary}_sorted_markdups.RG.bam \
+        RGSM=${base_primary}_sorted_markdups.bam \
+        RGLB=${base_primary}_sorted_markdups.bam \
+        RGPL=illumina \
+        RGPU=${base_primary}_sorted_markdups.bam
+
+### Hap 2 Pipeline ###
+
+#echo "The following files are being used for analysis."
+#echo "Draft Genome: $contigs_ref_2"
+#echo "Draft Genome Samtool Index: $contigs_fai_2"
+#echo "Draft Genome BWA Index: $contigs_bwa_2"
+#echo "HiC Read 1: $read_1"
+#echo "HiC Read 2: $read_2"
+
+# Map HiC to Reference & output as BAM - parameters taken from juicer
+# processes 320000000 in each batch for reproducibility regardless of thread count
+# -S - skip mate rescue
+# -P - skip pairing (mate rescue performed unless -S also in use)
+# -5 - for split alignment, take the alignment with the smallest coordinate as primary
+# -M - mark shorter split hits as secondary
+
+#bwa-mem2 mem \
+#        -K 320000000 \
+#        -SP5M \
+#        -t 60 \
+#        $contigs_ref_2 \
+#        $read_1 \
+#        $read_2 \
+#        | samtools view -bSh > $bam_out_2
+
+# Samtools
+# Ref1: https://www.researchgate.net/post/Samtools_markdup_for_duplicate_removal_or_Picard
+# Ref2: https://www.htslib.org/algorithms/duplicate.html
+# Sort by name, rather than position
+
+#samtools sort \
+#        -@ 30 \
+#        -n \
+#        -o ${base_2}_namesorted.bam \
+#        $bam_out_2
+
+# Add ms and MC tags for markdup to use later
+#samtools fixmate \
+#        -m \
+#        ${base_2}_namesorted.bam \
+#        ${base_2}_namesorted_fixmate.bam
+
+# Markdup needs position order
+#samtools sort \
+#        -o ${base_2}_namesorted_fixmate_positionsort.bam \
+#        ${base_2}_namesorted_fixmate.bam
+
+# Finally mark duplicates. Use -r flag to remove duplicates, and -s to print stats.
+#samtools markdup \
+#        -s \
+#        ${base_2}_namesorted_fixmate_positionsort.bam \
+#        ${base_2}_sorted_markdups.bam
+
+# Add read groups
+#picard \
+#        AddOrReplaceReadGroups \
+#        I=${base_2}_sorted_markdups.bam \
+#        O=${base_2}_sorted_markdups.RG.bam \
+#        RGSM=${base_2}_sorted_markdups.bam \
+#        RGLB=${base_2}_sorted_markdups.bam \
+#        RGPL=illumina \
+#        RGPU=${base_2}_sorted_markdups.bam
 ```
-
 ```
-bash run_juicer.sh
+sbatch run_step1_map_HiC2Draft.qsh
 ```
 
 </details>
