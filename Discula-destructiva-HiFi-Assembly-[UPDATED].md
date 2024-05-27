@@ -1715,13 +1715,15 @@ done
 ```
 sbatch run_compleasm.qsh
 ```
-## lineage: sordariomycetes_odb10
+```
+lineage: sordariomycetes_odb10
 S:97.30%, 3714
 D:0.08%, 3
 F:0.26%, 10
 I:0.00%, 0
 M:2.36%, 90
 N:3817
+```
 
 
 Merqury:
@@ -1755,6 +1757,7 @@ genome_size=47000000
 $MERQURY/best_k.sh \
        $genome_size \
        0.001
+```
 ```
 sbatch 01_best_kmer.qsh
 ```
