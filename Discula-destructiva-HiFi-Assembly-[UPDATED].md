@@ -1848,8 +1848,15 @@ merqury.sh \
 ```
 sbatch run_merqury.qsh
 ```
-
-
+Results:
+```
+merqury_hifi_dd_as111_100X.qv
+dd_as111_100x_assembly.hic.p_ctg_mt-filtered  10  46652498  78.9932  1.26089e-08
+```
+```
+merqury_hifi_dd_as111_100X.completeness.stats
+dd_as111_100x_assembly.hic.p_ctg_mt-filtered  all  43477418  44163601  98.4463
+```
 
 
 </details>
