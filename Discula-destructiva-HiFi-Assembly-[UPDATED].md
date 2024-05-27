@@ -1614,6 +1614,249 @@ Difference in number of bases: -232813
 </p>
 
 
+<details><summary> 08. Post-Filtering Assembly QC (BUSCO, Compleasm, Merqury) </summary>
+<p>
+
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/08_filtered_genome_qc`
+* Now that I have run NCBI's FCS-GX & FCS-ADAPTOR as well as filtered out mitochondrial reads, I am going to re-run some genome QC statistics to ensure that my filtered genome assembly still looks intact.
+
+1. Soft link filtered genome assembly to working directory.
+```
+ln -s ../07_mitochondria_filtering/dd_as111_100x_assembly.hic.p_ctg_mt-filtered.fasta .
+```
+
+2. Next I made a directory for busco, compleasm, and merqury within my working directory in order to copy the scripts and re-run QC.
+
+BUSCO:
+```
+mkdir busco
+cd busco
+cp ../../05a_busco/run_busco.qsh .
+```
+```
+nano run_busco.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=run_busco
+#SBATCH --nodes=1
+#SBATCH --ntasks=40
+#SBATCH --mem=10G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=1:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate busco
+
+busco \
+        -i ../dd_as111_100x_assembly.hic.p_ctg_mt-filtered.fasta \
+        -m genome \
+        -l sordariomycetes_odb10 \
+        -c 40 \
+        --out dd_as111_100x_assembly.hic.p_ctg_mt-filtered.BUSCO
+```
+```
+sbatch run_busco.qsh
+```
+    ---------------------------------------------------
+    |Results from dataset sordariomycetes_odb10        |
+    ---------------------------------------------------
+    |C:95.7%[S:95.5%,D:0.2%],F:0.9%,M:3.4%,n:3817      |
+    |3654    Complete BUSCOs (C)                       |
+    |3646    Complete and single-copy BUSCOs (S)       |
+    |8    Complete and duplicated BUSCOs (D)           |
+    |35    Fragmented BUSCOs (F)                       |
+    |128    Missing BUSCOs (M)                         |
+    |3817    Total BUSCO groups searched               |
+    ---------------------------------------------------
+
+
+Compleasm:
+```
+mkdir compleasm
+cd compleasm
+cp ../../05b_compleasm/run_compleasm.qsh .
+```
+```
+nano run_compleasm.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=run_compleasm
+#SBATCH --nodes=1
+#SBATCH --ntasks=10
+#SBATCH --mem=10G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=1:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate compleasm
+
+for assembly in ../*fasta
+do
+  	outfile=$(basename $assembly | sed 's/.fasta/.BUSCO/')
+
+        compleasm \
+                run \
+                -a $assembly \
+                -o $outfile \
+                -t 10 \
+                -l sordariomycetes
+done
+```
+```
+sbatch run_compleasm.qsh
+```
+## lineage: sordariomycetes_odb10
+S:97.30%, 3714
+D:0.08%, 3
+F:0.26%, 10
+I:0.00%, 0
+M:2.36%, 90
+N:3817
+
+
+Merqury:
+```
+mkdir merqury
+cd merqury
+cp ../../05c_merqury/100X/01_best_kmer.qsh .
+cp ../../05c_merqury/100X/run_merqury.qsh .
+```
+```
+nano 01_best_kmer.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=run_best_kmer
+#SBATCH --nodes=1
+#SBATCH --ntasks=10
+#SBATCH --mem=100G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus-bigmem
+#SBATCH --qos=campus-bigmem
+#SBATCH --time=1:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+MERQURY="/lustre/isaac/proj/UTK0032/sniece/software/merqury/merqury"
+genome_size=47000000
+
+# Find the best k-mer size for your genome
+
+$MERQURY/best_k.sh \
+       $genome_size \
+       0.001
+```
+sbatch 01_best_kmer.qsh
+```
+Results:
+* genome: 47000000
+* tolerable collision rate: 0.001
+* 17.7252
+
+```
+nano run_merqury.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=run_merqury
+#SBATCH --nodes=1
+#SBATCH --ntasks=10
+#SBATCH --mem=100G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus-bigmem
+#SBATCH --qos=campus-bigmem
+#SBATCH --time=24:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate merqury
+
+# Run settings
+threads=10
+mem=100G
+kmer_size=17
+
+# Set hard-cap for thread resources
+export OMP_NUM_THREADS=$threads
+
+# Set merqury path
+#MERQURY="/pickett_flora/software/merqury"
+
+# Set file paths
+hifi_path=/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/01_pbtk_bam2fastq
+hifi_reads=$hifi_path/m84046_240504_032440_s3.hifi_reads.bc2024.fastq.gz
+assembly_path=/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/07_mitochondria_filtering
+assembly_100X=$assembly_path/dd_as111_100x_assembly.hic.p_ctg_mt-filtered.fasta
+
+# Define file prefix
+prefix="dd_as111_100X"
+
+# Link reads and draft assembly for clarity on what files were processed.
+ln -s $hifi_reads .
+ln -s ${assembly_100X} .
+
+# For T2T assemblies, it may be useful to create a hybrid database to remove k-mer errors a$
+# see https://github.com/arangrhie/T2T-Polish/blob/master/merqury/README.md
+
+# Build hifi-database for meryl
+# Count 19-mers as estimated by meryl count in step 1
+# HiFi
+meryl\
+      	threads=$threads \
+        memory=$mem \
+        count k=$kmer_size $hifi_reads \
+        output $prefix\_hifi.k17.meryl
+
+# ONT - Deprecated - Results in low QV
+#meryl \
+#        threads=$threads \
+#        memory=$mem \
+#        count k=$kmer_size $ont_reads \
+#        output $prefix\_ont.k19.meryl
+
+# Unify databases to exclude low frequency erroneous k-mers - Deprecated - Results in low Q$
+#meryl union-sum \
+#        threads=$threads \
+#        memory=$mem \
+#        [ greater-than 1 $prefix\_hifi.k19.meryl ] \
+#        [ greater-than 1 $prefix\_ont.k19.meryl ] \
+#        output $prefix\_hybrid.meryl
+
+# Run merqury
+# the first positional is the .meryl output file.
+# the second is the draft assembly.
+# the third is the output file.
+merqury.sh \
+	$prefix\_hifi.k17.meryl \
+        ${assembly_100X} \
+        merqury_hifi_$prefix
+```
+```
+sbatch run_merqury.qsh
+```
+
+
+
+
+</details>
+</p>
+
+
+
+
+
+
 <details><summary> Juicer: Hi-C contacts </summary>
 <p>
 
