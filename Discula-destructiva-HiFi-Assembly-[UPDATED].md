@@ -2128,6 +2128,220 @@ yahs \
 sbatch 02_run_step2_yahs_scaffolding.qsh
 ```
 
+4. Run a quick bbmap stats to get idea of scaffolded genome.
+```
+nano 03_run_bbmap_stats.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=run_bbmap_stats
+#SBATCH --nodes=1
+#SBATCH --ntasks=10
+#SBATCH --mem=10G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=5:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate bbmap
+
+# Initialize the output file
+output_file="assembly_bbmap_stats.txt"
+echo "" > $output_file
+
+# Loop through each FASTA file and append the stats to the output file
+for file in ./draft_assemblies/*.fa
+do
+        # Print the filename to the output file
+        echo $file >> $output_file
+        
+        # Generate stats for the current file and append to the output file
+        /nfs/home/lwy647/.conda/envs/bbmap/bin/stats.sh -Xmx20g \
+                in=$file \
+                >> $output_file
+done
+```
+```
+sbatch 03_run_bbmap_stats.qsh
+```
+```
+./draft_assemblies/dd_as111_100x_assembly.hic.p_ctg_mt-filtered_scaffolds_final.fa
+A	C	G	T	N	IUPAC   Other   GC	GC_stdev
+0.2502  0.2499  0.2499  0.2500  0.0000  0.0000  0.0000  0.4998  0.0431
+
+Main genome scaffold total:             8
+Main genome contig total:               10
+Main genome scaffold sequence total:    46.653 MB
+Main genome contig sequence total:      46.653 MB       0.001% gap
+Main genome scaffold N/L50:             3/7.558 MB
+Main genome contig N/L50:               4/5.597 MB
+Main genome scaffold N/L90:             6/4.417 MB
+Main genome contig N/L90:               7/4.313 MB
+Max scaffold length:                    9.69 MB
+Max contig length:                      8.889 MB
+Number of scaffolds > 50 KB:            8
+% main genome in scaffolds > 50 KB:     100.00%
+
+
+Minimum         Number          Number          Total           Total           Scaffold
+Scaffold        of              of              Scaffold        Contig          Contig
+Length          Scaffolds       Contigs         Length          Length          Coverage
+--------        --------------  --------------  --------------  --------------  --------
+    All                      8              10      46,653,042      46,652,642   100.00%
+ 100 KB                      8              10      46,653,042      46,652,642   100.00%
+ 250 KB                      7               9      46,405,042      46,404,642   100.00%
+ 500 KB                      7               9      46,405,042      46,404,642   100.00%
+   1 MB                      7               9      46,405,042      46,404,642   100.00%
+ 2.5 MB                      7               9      46,405,042      46,404,642   100.00%
+   5 MB                      5               6      37,675,789      37,675,589   100.00%
+```
+
+5. Generate Hi-C contact maps using `juicer pre` as suggested by YAHS.
+```
+nano run_step4_yahs_hic-maps.sh
+```
+```
+# cd /home/zsmith10/software/juicer
+# wget https://s3.amazonaws.com/hicfiles.tc4ga.com/public/juicer/juicer_tools.1.9.9_jcuda.0.8.jar
+
+# Load Samtools
+eval "$(conda shell.bash hook)"
+conda activate yahs
+
+path2juicer=("/home/zsmith10/software/yahs")
+path2drafts=("/pickett_flora/projects/ash_longread_genomes/hifi_assemblies/AM_46/09_yahs/draft_assemblies")
+
+# Draft genome & index - Hap1
+contigs_ref_1=($(ls -1 $path2drafts/*.hap1*_final.fa))
+contigs_ref_2=($(ls -1 $path2drafts/*.hap2*_final.fa))
+
+# Hap1
+contigs_fai_1=($(ls -1 $path2drafts/*.hap1*.fai))
+#bam_markdup_1=($(ls -1 $path2drafts/*.hap1*_sorted_markdups.RG.bam))
+base_1=($(echo "$contigs_ref_1" | sed 's/.fa//'))
+outfile_1=($(echo "$contigs_ref_1" | sed 's/.fa/.out_JBAT/'))
+hic2contigs_bin_1=($(ls -1 $path2drafts/*.hap1*.bin))
+scaffolds_final_agp_1=($(echo "$contigs_ref_1" | sed 's/.fa/.agp/'))
+
+# Hap2
+contigs_fai_2=($(ls -1 $path2drafts/*.hap2*.fai))
+#bam_markdup_2=($(ls -1 $path2drafts/*.hap2*_sorted_markdups.RG.bam))
+base_2=($(echo "$contigs_ref_2" | sed 's/.fa//'))
+outfile_2=($(echo "$contigs_ref_2" | sed 's/.fa/.out_JBAT/'))
+hic2contigs_bin_2=($(ls -1 $path2drafts/*.hap2*.bin))
+scaffolds_final_agp_2=($(echo "$contigs_ref_2" | sed 's/.fa/.agp/'))
+
+# Raw HiC reads
+read_1=($(ls -1 hic_fastq/*_R1.fastq.gz))
+read_2=($(echo "$read_1" | sed 's/_R1.fastq.gz/_R2.fastq.gz/'))
+
+# Index scaffolded reference - Hap1
+#if [ -e $contigs_fai_1 ]
+#then
+#        echo "Found draft genome index. Skipping samtools indexing."
+#else
+#        samtools faidx $contigs_ref_1
+#fi
+
+# Index scaffolded reference - Hap2
+#if [ -e $contigs_fai_2 ]
+#then
+#        echo "Found draft genome indexes. Skipping samtools indexing."
+#else
+#        samtools faidx $contigs_ref_2
+#fi
+
+#echo "$contigs_ref_1"
+#echo "$contigs_fai_1"
+#echo "$hic2contigs_bin_1"
+#echo "$scaffolds_final_agp_1"
+
+# Step 0 - Make chromosome size files
+# Sometimes, this acts weird, so you may need to run it manually.
+#awk '{print $1, $2}' "$contigs_fai_1" > scaffolds_final_hap1.chrom.sizes
+#echo "Generated chromosome size files."
+
+# Step 1
+#($path2juicer/juicer pre \
+#       $hic2contigs_bin_1 \
+#       $scaffolds_final_agp_1 \
+#       $contigs_fai_1 \
+#       | sort -k2,2d -k6,6d -T ./ --parallel=30 -S32G \
+#       | awk 'NF' > alignments_sorted_hap1.txt.part) && \
+#       (mv alignments_sorted_hap1.txt.part alignments_sorted_hap1.txt)
+
+# Step 2
+#java -jar -Xmx32G $path2juicer/juicer_tools.1.9.9_jcuda.0.8.jar pre \
+#       alignments_sorted_hap1.txt \
+#       out.hic.part \
+#        scaffolds_final_hap1.chrom.sizes \
+#       && mv out.hic.part ${base_1}.hic
+
+# Step 3
+$path2juicer/juicer pre \
+        -a \
+        -o $outfile_1 \
+        $hic2contigs_bin_1 \
+        $scaffolds_final_agp_1 \
+        $contigs_fai_1 \
+        > ${outfile_1}.log 2>&1
+
+## Step 4
+(java -jar -Xmx32G $path2juicer/juicer_tools.1.9.9_jcuda.0.8.jar pre \
+        ${outfile_1}.txt \
+        ${outfile_1}.hic.part \
+        <(cat ${outfile_1}.log  | grep PRE_C_SIZE | awk '{print $2" "$3}')) \
+        && (mv ${outfile_1}.hic.part ${outfile_1}.hic)
+
+echo "$contigs_ref_2"
+echo "$contigs_fai_2"
+echo "$hic2contigs_bin_2"
+echo "$scaffolds_final_agp_2"
+
+# Step 0 - Make chromosome size files
+# Sometimes this acts weird, so you may need to run it manually.
+#awk '{print $1, $2}' "$contigs_fai_2" > scaffolds_final_hap2.chrom.sizes
+#echo "Generated chromosome size files."
+
+# Step 1
+#($path2juicer/juicer pre \
+#       $hic2contigs_bin_2 \
+#       $scaffolds_final_agp_2 \
+#       $contigs_fai_2 \
+#       | sort -k2,2d -k6,6d -T ./ --parallel=30 -S32G \
+#       | awk 'NF' > alignments_sorted_hap2.txt.part) && \
+#       (mv alignments_sorted_hap2.txt.part alignments_sorted_hap2.txt)
+
+# Step 2
+#java -jar -Xmx32G $path2juicer/juicer_tools.1.9.9_jcuda.0.8.jar pre \
+#        alignments_sorted_hap2.txt \
+#        out.hic.part \
+#       scaffolds_final_hap2.chrom.sizes \
+#        && mv out.hic.part ${base_2}.hic
+
+# Step 3
+$path2juicer/juicer pre \
+        -a \
+        -o $outfile_2 \
+        $hic2contigs_bin_2 \
+        $scaffolds_final_agp_2 \
+        $contigs_fai_2 \
+        > ${outfile_2}.log 2>&1
+
+## Step 4
+(java -jar -Xmx32G $path2juicer/juicer_tools.1.9.9_jcuda.0.8.jar pre \
+        ${outfile_2}.txt \
+        ${outfile_2}.hic.part \
+        <(cat ${outfile_2}.log  | grep PRE_C_SIZE | awk '{print $2" "$3}')) \
+        && (mv ${outfile_2}.hic.part ${outfile_2}.hic)
+```
+```
+sbatch run_step4_yahs_hic-maps.sh
+```
+
 </details>
 </p>
 
