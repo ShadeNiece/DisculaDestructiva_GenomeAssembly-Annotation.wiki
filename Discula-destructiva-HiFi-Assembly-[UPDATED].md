@@ -2233,7 +2233,7 @@ path2drafts=("/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembl
 contigs_ref_primary=($(ls -1 $path2drafts/*.p*_final.fa))
 
 # Hap1
-contigs_fai_primary=($(ls -1 $path2drafts/*.fai))
+contigs_fai_primary=($(ls -1 ${contigs_ref_primary}/*.fai))
 #bam_markdup_1=($(ls -1 $path2drafts/*.hap1*_sorted_markdups.RG.bam))
 base_primary=($(echo "$contigs_ref_primary" | sed 's/.fa//'))
 outfile_primary=($(echo "$contigs_ref_primary" | sed 's/.fa/.out_JBAT/'))
