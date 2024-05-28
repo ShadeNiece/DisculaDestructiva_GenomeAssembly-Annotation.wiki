@@ -1876,6 +1876,7 @@ conda install -c conda-forge openjdk
 conda install -c bioconda picard
 conda install -c bioconda bwa-mem2
 conda install -c bioconda samtools
+module load samtools/1.16.1-gcc
 ```
 
 2. Link the filtered assembly to the Hi-C files (in my case, just on the primary assembly since Discula is haploid)
