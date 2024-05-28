@@ -2105,6 +2105,24 @@ nano 02_run_step2_yahs_scaffolding.qsh
 #SBATCH --time=24:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
+
+# Load environment
+eval "$(conda shell.bash hook)"
+conda activate yahs
+
+path2drafts=draft_assemblies
+
+primary_draft=$(ls -1 $path2drafts/*.p*fasta)
+primary_bam=$(ls -1 $path2drafts/*.p*_markdups.RG.bam)
+primary_out=$(echo "$primary_draft" | sed 's/.fasta//')
+
+yahs \
+        $primary_draft \
+        $primary_bam \
+        -e GATC,CTNAG,TTAA,GANTC \
+        -o $primary_out \
+        -q 10 \
+        --no-mem-check
 ```
 ```
 sbatch 02_run_step2_yahs_scaffolding.qsh
