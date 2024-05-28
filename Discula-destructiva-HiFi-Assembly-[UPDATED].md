@@ -1878,7 +1878,7 @@ conda install -c bioconda bwa-mem2
 conda install -c bioconda samtools
 ```
 
-2. Run YAHS (in my case, just on the primary assembly since Discula is haploid)
+2. Link the filtered assembly to the Hi-C files (in my case, just on the primary assembly since Discula is haploid)
 ```
 nano run_step1_map_HiC2Draft.qsh
 ```
@@ -2086,6 +2086,27 @@ picard \
 ```
 ```
 sbatch run_step1_map_HiC2Draft.qsh
+```
+
+3. Scaffold with YAHS
+```
+nano 02_run_step2_yahs_scaffolding.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=run_yahs
+#SBATCH --nodes=1
+#SBATCH --ntasks=30
+#SBATCH --mem=50G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=24:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+```
+```
+sbatch 02_run_step2_yahs_scaffolding.qsh
 ```
 
 </details>
