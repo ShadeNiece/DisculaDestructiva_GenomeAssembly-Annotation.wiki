@@ -2210,6 +2210,7 @@ nano run_step4_yahs_hic-maps.sh
 # Load Samtools
 eval "$(conda shell.bash hook)"
 conda activate yahs
+module load samtools/1.16.1-gcc
 
 path2juicer=("/home/zsmith10/software/yahs")
 path2drafts=("/pickett_flora/projects/ash_longread_genomes/hifi_assemblies/AM_46/09_yahs/draft_assemblies")
