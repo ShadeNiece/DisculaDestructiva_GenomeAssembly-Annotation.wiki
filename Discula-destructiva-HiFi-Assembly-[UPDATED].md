@@ -1863,15 +1863,38 @@ dd_as111_100x_assembly.hic.p_ctg_mt-filtered  all  43477418  44163601  98.4463
 </p>
 
  
-<details><summary> TYAHS: Hi-C Scaffolding </summary>
+<details><summary> 09. YAHS: Hi-C Scaffolding </summary>
 
 
 Directory:`/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/09_yahs`
 
+1. Install YAHS and it's dependencies.
+```
+conda create -n yahs -c conda-forge -c bioconda yahs
+conda activate yahs
+conda install -c conda-forge openjdk
+conda install -c bioconda picard
+conda install -c bioconda bwa-mem2
+conda install -c bioconda samtools
+```
+
+2. Run YAHS (in my case, just on the primary assembly since Discula is haploid)
 ```
 nano run_step1_map_HiC2Draft.qsh
 ```
 ```
+#!/bin/bash
+#SBATCH --job-name=run_yahs
+#SBATCH --nodes=1
+#SBATCH --ntasks=30
+#SBATCH --mem=50G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=24:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
 # Dependencies
 # 1. openjdk - java
 # 2. picard
@@ -1901,8 +1924,8 @@ ln -s $path2drafts ./draft_assemblies
 
 # Draft genome & index - Primary
 contigs_ref_primary=($(ls -1 draft_assemblies/*.p*.fasta))
-contigs_fai_primary =($(echo "$path2primary/${contigs_ref_primary}.fai"))
-contigs_bwa_primary =($(echo "$path2primary/${contigs_ref_primary}.bwt.2bit.64"))
+contigs_fai_primary=($(echo "$path2primary/${contigs_ref_primary}.fai"))
+contigs_bwa_primary=($(echo "$path2primary/${contigs_ref_primary}.bwt.2bit.64"))
 
 # Draft genome & index - Hap2
 #contigs_ref_2=($(ls -1 draft_assemblies/*.hap2*.fasta))
