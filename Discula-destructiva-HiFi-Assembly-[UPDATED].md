@@ -1876,7 +1876,6 @@ conda install -c conda-forge openjdk
 conda install -c bioconda picard
 conda install -c bioconda bwa-mem2
 conda install -c bioconda samtools
-module load samtools/1.16.1-gcc
 ```
 
 2. Link the filtered assembly to the Hi-C files (in my case, just on the primary assembly since Discula is haploid)
@@ -1905,6 +1904,8 @@ nano run_step1_map_HiC2Draft.qsh
 # Load environment
 eval "$(conda shell.bash hook)"
 conda activate yahs
+module load samtools/1.16.1-gcc
+module load bwa
 
 ###############################################################################################################
 # Edit the following lines
@@ -1924,7 +1925,7 @@ echo "Linking $path2drafts/*_mt-filtered.fasta draft_assemblies into draft_assem
 ln -s $path2drafts ./draft_assemblies
 
 # Draft genome & index - Primary
-contigs_ref_primary=($(ls -1 draft_assemblies/*.p*.fasta))
+contigs_ref_primary=($(ls -1 draft_assemblies/*.fasta))
 contigs_fai_primary=($(echo "$path2primary/${contigs_ref_primary}.fai"))
 contigs_bwa_primary=($(echo "$path2primary/${contigs_ref_primary}.bwt.2bit.64"))
 
@@ -1978,7 +1979,7 @@ echo "HiC Read 2: $read_2"
 bwa-mem2 mem \
         -K 320000000 \
         -SP5M \
-        -t 60 \
+        -t 30 \
         $contigs_ref_primary \
         $read_1 \
         $read_2 \
@@ -2204,140 +2205,75 @@ Length          Scaffolds       Contigs         Length          Length          
 nano run_step4_yahs_hic-maps.sh
 ```
 ```
-# cd /home/zsmith10/software/juicer
+#!/bin/bash
+#SBATCH --job-name=run_yahs
+#SBATCH --nodes=1
+#SBATCH --ntasks=30
+#SBATCH --mem=50G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=24:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+# cd ../../../software/yahs
 # wget https://s3.amazonaws.com/hicfiles.tc4ga.com/public/juicer/juicer_tools.1.9.9_jcuda.0.8.jar
+# ln -s juicer_tools.1.9.9_jcuda.0.8.jar juicer
 
 # Load Samtools
 eval "$(conda shell.bash hook)"
 conda activate yahs
 module load samtools/1.16.1-gcc
 
-path2juicer=("/home/zsmith10/software/yahs")
-path2drafts=("/pickett_flora/projects/ash_longread_genomes/hifi_assemblies/AM_46/09_yahs/draft_assemblies")
+path2juicer=("/lustre/isaac/proj/UTK0032/sniece/software/yahs")
+path2drafts=("/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/09_yahs/draft_assemblies")
 
-# Draft genome & index - Hap1
-contigs_ref_1=($(ls -1 $path2drafts/*.hap1*_final.fa))
-contigs_ref_2=($(ls -1 $path2drafts/*.hap2*_final.fa))
+# Draft genome & index - Primary
+contigs_ref_primary=($(ls -1 $path2drafts/*.p*_final.fa))
 
 # Hap1
-contigs_fai_1=($(ls -1 $path2drafts/*.hap1*.fai))
+contigs_fai_primary=($(ls -1 $path2drafts/.fai))
 #bam_markdup_1=($(ls -1 $path2drafts/*.hap1*_sorted_markdups.RG.bam))
-base_1=($(echo "$contigs_ref_1" | sed 's/.fa//'))
-outfile_1=($(echo "$contigs_ref_1" | sed 's/.fa/.out_JBAT/'))
-hic2contigs_bin_1=($(ls -1 $path2drafts/*.hap1*.bin))
-scaffolds_final_agp_1=($(echo "$contigs_ref_1" | sed 's/.fa/.agp/'))
-
-# Hap2
-contigs_fai_2=($(ls -1 $path2drafts/*.hap2*.fai))
-#bam_markdup_2=($(ls -1 $path2drafts/*.hap2*_sorted_markdups.RG.bam))
-base_2=($(echo "$contigs_ref_2" | sed 's/.fa//'))
-outfile_2=($(echo "$contigs_ref_2" | sed 's/.fa/.out_JBAT/'))
-hic2contigs_bin_2=($(ls -1 $path2drafts/*.hap2*.bin))
-scaffolds_final_agp_2=($(echo "$contigs_ref_2" | sed 's/.fa/.agp/'))
+base_primary=($(echo "$contigs_ref_primary" | sed 's/.fa//'))
+outfile_primary=($(echo "$contigs_ref_primary" | sed 's/.fa/.out_JBAT/'))
+hic2contigs_bin_primary=($(ls -1 $path2drafts/*.p*.bin))
+scaffolds_final_agp_primary=($(echo "$contigs_ref_primary" | sed 's/.fa/.agp/'))
 
 # Raw HiC reads
 read_1=($(ls -1 hic_fastq/*_R1.fastq.gz))
 read_2=($(echo "$read_1" | sed 's/_R1.fastq.gz/_R2.fastq.gz/'))
 
-# Index scaffolded reference - Hap1
-#if [ -e $contigs_fai_1 ]
-#then
-#        echo "Found draft genome index. Skipping samtools indexing."
-#else
-#        samtools faidx $contigs_ref_1
-#fi
+# Index scaffolded reference - Primary
+if [ -e $contigs_fai_primary ]
+then
+    	echo "Found draft genome index. Skipping samtools indexing."
+else
+    	samtools faidx $contigs_ref_primary
+fi
 
-# Index scaffolded reference - Hap2
-#if [ -e $contigs_fai_2 ]
-#then
-#        echo "Found draft genome indexes. Skipping samtools indexing."
-#else
-#        samtools faidx $contigs_ref_2
-#fi
 
-#echo "$contigs_ref_1"
-#echo "$contigs_fai_1"
-#echo "$hic2contigs_bin_1"
-#echo "$scaffolds_final_agp_1"
-
-# Step 0 - Make chromosome size files
-# Sometimes, this acts weird, so you may need to run it manually.
-#awk '{print $1, $2}' "$contigs_fai_1" > scaffolds_final_hap1.chrom.sizes
-#echo "Generated chromosome size files."
+echo "$contigs_ref_primary"
+echo "$contigs_fai_primary"
+echo "$hic2contigs_bin_primary"
+echo "$scaffolds_final_agp_primary"
 
 # Step 1
-#($path2juicer/juicer pre \
-#       $hic2contigs_bin_1 \
-#       $scaffolds_final_agp_1 \
-#       $contigs_fai_1 \
-#       | sort -k2,2d -k6,6d -T ./ --parallel=30 -S32G \
-#       | awk 'NF' > alignments_sorted_hap1.txt.part) && \
-#       (mv alignments_sorted_hap1.txt.part alignments_sorted_hap1.txt)
-
-# Step 2
-#java -jar -Xmx32G $path2juicer/juicer_tools.1.9.9_jcuda.0.8.jar pre \
-#       alignments_sorted_hap1.txt \
-#       out.hic.part \
-#        scaffolds_final_hap1.chrom.sizes \
-#       && mv out.hic.part ${base_1}.hic
-
-# Step 3
 $path2juicer/juicer pre \
         -a \
-        -o $outfile_1 \
-        $hic2contigs_bin_1 \
-        $scaffolds_final_agp_1 \
-        $contigs_fai_1 \
-        > ${outfile_1}.log 2>&1
+        -o $outfile_primary \
+        $hic2contigs_bin_primary \
+        $scaffolds_final_agp_primary \
+        $contigs_fai_primary \
+        > ${outfile_primary}.log 2>&1
 
-## Step 4
+## Step 2
 (java -jar -Xmx32G $path2juicer/juicer_tools.1.9.9_jcuda.0.8.jar pre \
-        ${outfile_1}.txt \
-        ${outfile_1}.hic.part \
-        <(cat ${outfile_1}.log  | grep PRE_C_SIZE | awk '{print $2" "$3}')) \
-        && (mv ${outfile_1}.hic.part ${outfile_1}.hic)
+        ${outfile_primary}.txt \
+        ${outfile_primary}.hic.part \
+        <(cat ${outfile_primary}.log  | grep PRE_C_SIZE | awk '{print $2" "$3}')) \
+        && (mv ${outfile_primary}.hic.part ${outfile_primary}.hic)
 
-echo "$contigs_ref_2"
-echo "$contigs_fai_2"
-echo "$hic2contigs_bin_2"
-echo "$scaffolds_final_agp_2"
-
-# Step 0 - Make chromosome size files
-# Sometimes this acts weird, so you may need to run it manually.
-#awk '{print $1, $2}' "$contigs_fai_2" > scaffolds_final_hap2.chrom.sizes
-#echo "Generated chromosome size files."
-
-# Step 1
-#($path2juicer/juicer pre \
-#       $hic2contigs_bin_2 \
-#       $scaffolds_final_agp_2 \
-#       $contigs_fai_2 \
-#       | sort -k2,2d -k6,6d -T ./ --parallel=30 -S32G \
-#       | awk 'NF' > alignments_sorted_hap2.txt.part) && \
-#       (mv alignments_sorted_hap2.txt.part alignments_sorted_hap2.txt)
-
-# Step 2
-#java -jar -Xmx32G $path2juicer/juicer_tools.1.9.9_jcuda.0.8.jar pre \
-#        alignments_sorted_hap2.txt \
-#        out.hic.part \
-#       scaffolds_final_hap2.chrom.sizes \
-#        && mv out.hic.part ${base_2}.hic
-
-# Step 3
-$path2juicer/juicer pre \
-        -a \
-        -o $outfile_2 \
-        $hic2contigs_bin_2 \
-        $scaffolds_final_agp_2 \
-        $contigs_fai_2 \
-        > ${outfile_2}.log 2>&1
-
-## Step 4
-(java -jar -Xmx32G $path2juicer/juicer_tools.1.9.9_jcuda.0.8.jar pre \
-        ${outfile_2}.txt \
-        ${outfile_2}.hic.part \
-        <(cat ${outfile_2}.log  | grep PRE_C_SIZE | awk '{print $2" "$3}')) \
-        && (mv ${outfile_2}.hic.part ${outfile_2}.hic)
 ```
 ```
 sbatch run_step4_yahs_hic-maps.sh
