@@ -2363,5 +2363,70 @@ ln -s ../10_JBAT/*.fa .
 2. Copy over the scripts for bbmap, BUSCO, Compleasm, and merqury and rerun.
 * results can be found in the same spreadsheet as mentioned earlier. [https://docs.google.com/spreadsheets/d/1FhfEinSs8zWoisZn9Ed65BKP31MQmuHhWFVZW-ddPc0/edit#gid=397169223](https://docs.google.com/spreadsheets/d/1FhfEinSs8zWoisZn9Ed65BKP31MQmuHhWFVZW-ddPc0/edit#gid=397169223)
 
+
+bbmap
+```
+A	C	G	T	N	IUPAC   Other   GC	GC_stdev
+0.2502  0.2499  0.2499  0.2500  0.0000  0.0000  0.0000  0.4998  0.0106
+
+Main genome scaffold total:             8
+Main genome contig total:               10
+Main genome scaffold sequence total:    46.653 MB
+Main genome contig sequence total:      46.653 MB       0.001% gap
+Main genome scaffold N/L50:             4/5.597 MB
+Main genome contig N/L50:               4/5.597 MB
+Main genome scaffold N/L90:             7/4.417 MB
+Main genome contig N/L90:               7/4.313 MB
+Max scaffold length:                    8.889 MB
+Max contig length:                      8.889 MB
+Number of scaffolds > 50 KB:            8
+% main genome in scaffolds > 50 KB:     100.00%
+
+
+Minimum         Number          Number          Total           Total           Scaffold
+Scaffold        of              of              Scaffold        Contig          Contig
+Length          Scaffolds       Contigs         Length          Length          Coverage
+--------        --------------  --------------  --------------  --------------  --------
+    All                      8              10      46,653,042      46,652,642   100.00%
+  25 KB                      8              10      46,653,042      46,652,642   100.00%
+  50 KB                      8              10      46,653,042      46,652,642   100.00%
+ 100 KB                      8              10      46,653,042      46,652,642   100.00%
+ 250 KB                      8              10      46,653,042      46,652,642   100.00%
+ 500 KB                      8              10      46,653,042      46,652,642   100.00%
+   1 MB                      8              10      46,653,042      46,652,642   100.00%
+ 2.5 MB                      8              10      46,653,042      46,652,642   100.00%
+   5 MB                      5               5      33,288,030      33,288,030   100.00%
+```
+
+BUSCO:
+```
+---------------------------------------------------
+    |Results from dataset sordariomycetes_odb10        |
+    ---------------------------------------------------
+    |C:95.6%[S:95.4%,D:0.2%],F:0.9%,M:3.5%,n:3817      |
+    |3651    Complete BUSCOs (C)         	       |
+    |3643    Complete and single-copy BUSCOs (S)       |
+    |8    Complete and duplicated BUSCOs (D)           |
+    |34    Fragmented BUSCOs (F)                       |
+    |132    Missing BUSCOs (M)                         |
+    |3817    Total BUSCO groups searched               |
+    ---------------------------------------------------
+```
+
+Compleasm:
+```
+S:97.30%, 3714
+D:0.08%, 3
+F:0.26%, 10
+I:0.00%, 0
+M:2.36%, 90
+N:3817
+```
+
+Merqury:
+```
+
+```
+
 </details>
 </p>
