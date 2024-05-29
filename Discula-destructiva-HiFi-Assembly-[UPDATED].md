@@ -2628,6 +2628,7 @@ Length          Scaffolds       Contigs         Length          Length          
    5 MB                      5               5      33,288,030      33,288,030   100.00%
 ```
 * There are no gaps in my assembly now, which is great. I'm going to rerun BUSCO, compleasm, and merqury one last time on the this nuclear genome, but I'm also going to make a new fasta file where I add my mitochondrial genome to the end of my nuclear genome and run all the stats on that as well-to compare stats with and without the mitochondrial genome addition.
+* Final genome assembly (after FCS-GX, FCS-ADAPTOR, mito removal, scaffolded, gaps closed): `dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.tgsgapcloser.scaff_seqs`
 
 
 </details>
