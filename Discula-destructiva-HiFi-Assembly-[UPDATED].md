@@ -2202,17 +2202,17 @@ Length          Scaffolds       Contigs         Length          Length          
 
 5. Generate Hi-C contact maps using `juicer pre` as suggested by YAHS.
 ```
-nano run_step4_yahs_hic-maps.sh
+nano 04_run_step4_yahs_hic-maps.qsh
 ```
 ```
 #!/bin/bash
 #SBATCH --job-name=run_yahs
 #SBATCH --nodes=1
 #SBATCH --ntasks=30
-#SBATCH --mem=50G
+#SBATCH --mem=300G
 #SBATCH -A ACF-UTK0032
-#SBATCH --partition=campus
-#SBATCH --qos=campus
+#SBATCH --partition=campus-bigmem
+#SBATCH --qos=campus-bigmem
 #SBATCH --time=24:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
@@ -2233,7 +2233,8 @@ path2drafts=("/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembl
 contigs_ref_primary=($(ls -1 $path2drafts/*.p*_final.fa))
 
 # Hap1
-contigs_fai_primary=($(ls -1 ${contigs_ref_primary}/*.fai))
+#contigs_fai_primary=($(ls -1 $path2drafts/*_final.fa.fai))
+contigs_fai_primary=($(ls -1 $path2drafts/*.fasta.fai))
 #bam_markdup_1=($(ls -1 $path2drafts/*.hap1*_sorted_markdups.RG.bam))
 base_primary=($(echo "$contigs_ref_primary" | sed 's/.fa//'))
 outfile_primary=($(echo "$contigs_ref_primary" | sed 's/.fa/.out_JBAT/'))
@@ -2259,7 +2260,7 @@ echo "$hic2contigs_bin_primary"
 echo "$scaffolds_final_agp_primary"
 
 # Step 1
-$path2juicer/juicer pre \
+juicer pre \
         -a \
         -o $outfile_primary \
         $hic2contigs_bin_primary \
@@ -2273,10 +2274,9 @@ $path2juicer/juicer pre \
         ${outfile_primary}.hic.part \
         <(cat ${outfile_primary}.log  | grep PRE_C_SIZE | awk '{print $2" "$3}')) \
         && (mv ${outfile_primary}.hic.part ${outfile_primary}.hic)
-
 ```
 ```
-sbatch run_step4_yahs_hic-maps.sh
+sbatch 04_run_step4_yahs_hic-maps.qsh
 ```
 
 </details>
