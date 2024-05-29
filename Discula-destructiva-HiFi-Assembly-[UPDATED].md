@@ -2682,7 +2682,7 @@ As with the previous assembly stats, they will be listed here: [https://docs.goo
 
 * Final nuclear genome assembly (after FCS-GX, FCS-ADAPTOR, mito removal, scaffolded, gaps closed):
 ```
-/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/13_final_assembly_stats_postgapclosing/dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.tgsgapcloser.scaff_seqs
+/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/12_tgsgapcloser/dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.tgsgapcloser.scaff_seqs
 ```
 
 * Final nuclear genome assembly (after FCS-GX, FCS-ADAPTOR, mito removal, scaffolded, gaps closed) with mitochondrial genome added (I used `cat` to add the mtgenome to the end of the nuclear genome fasta, so it's just an additional contig int the fasta file):
