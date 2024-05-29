@@ -2628,7 +2628,6 @@ Length          Scaffolds       Contigs         Length          Length          
    5 MB                      5               5      33,288,030      33,288,030   100.00%
 ```
 * There are no gaps in my assembly now, which is great. I'm going to rerun BUSCO, compleasm, and merqury one last time on the this nuclear genome, but I'm also going to make a new fasta file where I add my mitochondrial genome to the end of my nuclear genome and run all the stats on that as well-to compare stats with and without the mitochondrial genome addition.
-* Final genome assembly (after FCS-GX, FCS-ADAPTOR, mito removal, scaffolded, gaps closed): `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/13_final_assembly_stats_postgapclosing/dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.tgsgapcloser.scaff_seqs`
 
 
 </details>
@@ -2673,6 +2672,23 @@ sbatch run_merqury_nu.qsh
 ```
 
 As with the previous assembly stats, they will be listed here: [https://docs.google.com/spreadsheets/d/1FhfEinSs8zWoisZn9Ed65BKP31MQmuHhWFVZW-ddPc0/edit#gid=1145101668](https://docs.google.com/spreadsheets/d/1FhfEinSs8zWoisZn9Ed65BKP31MQmuHhWFVZW-ddPc0/edit#gid=1145101668)
+
+</details>
+</p>
+
+
+<details><summary> 14. Final Genome Locations </summary>
+<p>
+
+* Final nuclear genome assembly (after FCS-GX, FCS-ADAPTOR, mito removal, scaffolded, gaps closed):
+```
+/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/13_final_assembly_stats_postgapclosing/dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.tgsgapcloser.scaff_seqs
+```
+
+* Final nuclear genome assembly (after FCS-GX, FCS-ADAPTOR, mito removal, scaffolded, gaps closed) with mitochondrial genome added (I used `cat` to add the mtgenome to the end of the nuclear genome fasta, so it's just an additional contig int the fasta file):
+```
+/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/13_final_assembly_stats_postgapclosing/dd_as111_100x_final_nu_final_mt_combined.fasta
+```
 
 </details>
 </p>
