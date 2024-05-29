@@ -2291,7 +2291,7 @@ sbatch 04_run_step4_yahs_hic-maps.qsh
 <details><summary> 10. Juicer Toolbox (JBAT): Manual Correction </summary>
 <p>
 
-Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis//10_JBAT`
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/10_JBAT`
 
 
 1. Copy the `_final.out_JBAT.assembly` and `_final.out_JBAT.hic` files (from both haplotypes if applicable) to your local computer and manually correct in Juicebox. 
@@ -2299,7 +2299,7 @@ Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/
 
 2. After finishing manual corrections, export the assembly and secure copy it back to the server. You will also need to link the unscaffolded assemblies and leftover AGPs from the yahs directory.
 ```
-scp dd_as111_100x_assembly.hic.p_ctg_mt-filtered_scaffolds_final_review.assembly 'lwy647@login.isaac.utk.edu:/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/10_JBAT'
+scp dd_as111_100x_assembly.hic.p_ctg_mt-filtered_scaffolds_final.out_JBAT.review.assembly 'lwy647@login.isaac.utk.edu:/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/10_JBAT'
 ln -s ../09_yahs/draft_assemblies/*fasta .
 ln -s ../09_yahs/draft_assemblies/*liftover.agp .
 ```
@@ -2345,6 +2345,23 @@ done
 ```
 sbatch run_juicer_post.qsh
 ```
+* This produced my final assembly fasta: `dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.fa`
+
+</details>
+</p>
+
+<details><summary> 11. Final Assembly Stats </summary>
+<p>
+
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/11_final_assembly_stats/11_final_assembly_stats`
+
+1. Soft link the `FINAL.fa` from 10_JBAT
+```
+ln -s ../10_JBAT/*.fa .
+```
+
+2. Copy over the scripts for bbmap, BUSCO, Compleasm, and merqury and rerun.
+* results can be found in the same spreadsheet as mentioned earlier. [https://docs.google.com/spreadsheets/d/1FhfEinSs8zWoisZn9Ed65BKP31MQmuHhWFVZW-ddPc0/edit#gid=397169223](https://docs.google.com/spreadsheets/d/1FhfEinSs8zWoisZn9Ed65BKP31MQmuHhWFVZW-ddPc0/edit#gid=397169223)
 
 </details>
 </p>
