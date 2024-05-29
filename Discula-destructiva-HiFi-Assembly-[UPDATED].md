@@ -1878,7 +1878,7 @@ conda install -c bioconda bwa-mem2
 conda install -c bioconda samtools
 ```
 
-2. Link the filtered assembly to the Hi-C files (in my case, just on the primary assembly since Discula is haploid)
+2. Link the filtered assembly to the Hi-C files (in my case, just on the primary assembly since Discula is haploid). This script and the following scripts were adapted from Zane's original script, which can be found [here](https://github.com/statonlab/StatonLabDocs/wiki/Fraxinus-americana-(male)-genome:-AM_46).
 ```
 nano run_step1_map_HiC2Draft.qsh
 ```
@@ -2125,11 +2125,16 @@ yahs \
         -q 10 \
         --no-mem-check
 ```
+* These 4 enzymes specified are used in Phase Genomics' in-house protocol.
+* DpnII GATC
+* DdeI CTNAG
+* MseI TTAA
+* HinfI GANTC
 ```
 sbatch 02_run_step2_yahs_scaffolding.qsh
 ```
 
-4. Run a quick bbmap stats to get idea of scaffolded genome.
+4. Run a quick bbmap stats to get idea of the scaffolded genome.
 ```
 nano 03_run_bbmap_stats.qsh
 ```
@@ -2200,7 +2205,7 @@ Length          Scaffolds       Contigs         Length          Length          
    5 MB                      5               6      37,675,789      37,675,589   100.00%
 ```
 
-5. Generate Hi-C contact maps using `juicer pre` as suggested by YAHS.
+5. Generate Hi-C contact maps using `juicer pre` as suggested by YAHS. (Note: `juicer pre` is native to yahs, so you do not need to specify a path when you want to run `juicer pre` in Step 1. When you need to run Step 2, you will need to specify the path. Also, Discula is haploid, so I'm just working with the primary assembly but kept the `hap2` commands just for reference.) 
 ```
 nano 04_run_step4_yahs_hic-maps.qsh
 ```
@@ -2209,7 +2214,7 @@ nano 04_run_step4_yahs_hic-maps.qsh
 #SBATCH --job-name=run_yahs
 #SBATCH --nodes=1
 #SBATCH --ntasks=30
-#SBATCH --mem=300G
+#SBATCH --mem=100G
 #SBATCH -A ACF-UTK0032
 #SBATCH --partition=campus-bigmem
 #SBATCH --qos=campus-bigmem
@@ -2217,11 +2222,12 @@ nano 04_run_step4_yahs_hic-maps.qsh
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
 
+# Installing Juicer to software directory
 # cd ../../../software/yahs
 # wget https://s3.amazonaws.com/hicfiles.tc4ga.com/public/juicer/juicer_tools.1.9.9_jcuda.0.8.jar
-# ln -s juicer_tools.1.9.9_jcuda.0.8.jar juicer
+# ln -s juicer_tools.1.9.9_jcuda.0.8.jar juicer_tools.jar
 
-# Load Samtools
+# Load Conda Environment & Samtools
 eval "$(conda shell.bash hook)"
 conda activate yahs
 module load samtools/1.16.1-gcc
@@ -2282,57 +2288,63 @@ sbatch 04_run_step4_yahs_hic-maps.qsh
 </details>
 </p>
 
-<details><summary> 10. 3D-DNA: 3D Structuring </summary>
+<details><summary> 10. Juicer Toolbox (JBAT): Manual Correction </summary>
 <p>
 
-Directory: `/pickett_centaur/project/lwy647/discula_genome_assembly/analysis/02_3d-dna`
-Documentation: [https://github.com/aidenlab/3d-dna](https://github.com/aidenlab/3d-dna)
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis//10_JBAT`
 
-1. Rename the merged_nodups.txt files from juicer to avoid overwriting them, then change back to the 3D-DNA directory. Renaming is more important if you have more than one haplotype (I don't), but I'm including this in case it's of use in the future.
-```
-cd /pickett_centaur/project/lwy647/discula_genome_assembly/analysis/01_juicer/aligned
-mv merged_nodups.txt dd_as111_assembly.hic.p_ctg_merged_nodups.txt
-cd /pickett_centaur/project/lwy647/discula_genome_assembly/analysis/02_3d-dna
-```
 
-2. Before running 3D-DNA, link the original assembly fasta and copy the merged_dup.txt files from juicer into the new directory.
-```
-ln -s /pickett_centaur/project/lwy647/discula_genome_assembly/analysis/01_juicer/dd_as111_assembly.hic.p_ctg.fasta .
-cp /pickett_centaur/project/lwy647/discula_genome_assembly/analysis/01_juicer/aligned/*merged_nodups.txt .
-```
-
-3. Run 3D-DNA using Beant's parameters (don't forget to make a screen session)
-```
-nano run_3D-DNA.sh
-```
-
-```
-#Hap1
-hap1_fasta=dd_as111_assembly.hic.p_ctg.fasta
-hap1_base=$(basename $hap1_fasta | sed 's/.fasta//')
-
-# Load Dependencies - if required (not required with conda install)
-## gnu parallel gcc8.4.1
-spack load /acgsl7y
-## Load java
-spack load /wgx2dcw
-
-# Run 3D-DNA - Hap1
-bash /pickett_centaur/software/3d-dna/run-asm-pipeline.sh \
-        --editor-repeat-coverage 8 \
-        --editor-coarse-resolution 50000 \
-        --editor-coarse-region 250000 \
-        $hap1_fasta \
-        ${hap1_base}_merged_nodups.txt \
-        >& ${hap1_base}.3d_dna.out
-```
-
-```
-run_3D-DNA.sh
-```
-
-4. Copy the final.hic and final.assembly files (from both haplotypes if applicable) to your local computer and visualize them in Juicebox.
+1. Copy the `_final.out_JBAT.assembly` and `_final.out_JBAT.hic` files (from both haplotypes if applicable) to your local computer and manually correct in Juicebox. 
 * The Jukebox desktop application can be downloaded [here](https://github.com/aidenlab/Juicebox/wiki/Download)
+
+2. After finishing manual corrections, export the assembly and secure copy it back to the server. You will also need to link the unscaffolded assemblies and leftover AGPs from the yahs directory.
+```
+scp dd_as111_100x_assembly.hic.p_ctg_mt-filtered_scaffolds_final_review.assembly 'lwy647@login.isaac.utk.edu:/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/10_JBAT'
+ln -s ../09_yahs/draft_assemblies/*fasta .
+ln -s ../09_yahs/draft_assemblies/*liftover.agp .
+```
+
+3. Run `juicer post` to generate a manually corrected fasta from the `review.assembly` (this requires the liftover.agp and unscaffolded fasta file that was originally put through yahs).
+```
+nano run_juicer_post.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=run_juicer_post
+#SBATCH --nodes=1
+#SBATCH --ntasks=30
+#SBATCH --mem=50G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=24:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate yahs
+
+#hifiasm_assembly_primary=($(ls -1 *.p*mt-filtered.fasta))
+#review_assembly_primary=($(ls -1 *.p*review.assembly))
+#liftover_agp_primary=($(ls -1 *.p*liftover.agp))
+#postproc_assembly_primary=$(echo $review_assembly_primary | sed 's/.review.assembly//')
+
+for draft_genome in *mt-filtered.fasta
+do
+        assembly=$(echo "$draft_genome" | sed 's/.fasta/_scaffolds_final.out_JBAT.review.assembly/')
+        agp=$(echo "$draft_genome" | sed 's/.fasta/_scaffolds_final.out_JBAT.liftover.agp/')
+        final_assembly=$(echo "$draft_genome" | sed 's/.fasta/.post-proc/')
+
+        juicer post \
+                -o $final_assembly \
+                $assembly \
+                $agp \
+                $draft_genome
+done
+```
+```
+sbatch run_juicer_post.qsh
+```
 
 </details>
 </p>
