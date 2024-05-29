@@ -2350,7 +2350,7 @@ sbatch run_juicer_post.qsh
 </details>
 </p>
 
-<details><summary> 11. Final Assembly Stats </summary>
+<details><summary> 11. Final Assembly Stats (pre-gap closing) </summary>
 <p>
 
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/11_final_assembly_stats/11_final_assembly_stats`
@@ -2492,10 +2492,10 @@ nano 02_run_tgsgapcloser.qsh
 #SBATCH --job-name=run_yahs
 #SBATCH --nodes=1
 #SBATCH --ntasks=30
-#SBATCH --mem=50G
+#SBATCH --mem=300G
 #SBATCH -A ACF-UTK0032
-#SBATCH --partition=campus
-#SBATCH --qos=campus
+#SBATCH --partition=campus-bigmem
+#SBATCH --qos=campus-bigmem
 #SBATCH --time=24:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
@@ -2526,8 +2526,6 @@ do
                 --minmap_arg '-x asm20' \
                 --thread 30 \
                 >$out_prefix.log 2>$out_prefix.err
-
-        rm done_step*
 done
 
 #                --pilon $pilon_path \
@@ -2539,8 +2537,141 @@ done
 ```
 sbatch 02_run_tgsgapcloser.qsh
 ```
+The main outputs to look at will be the `.scaff_seqs` (the final assembly after gap filling) & the `.gap_fill_details` (details about how the final assembly was assembled/gaps were filled) files.
+
+```
+nano dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.tgsgapcloser.gap_fill_detail
+>scaffold_1                       
+1            4387559  S  1        4387559
+>scaffold_2                       
+1            5302169  S  1        5302169
+>scaffold_3                       
+1            8889346  S  1        8889346
+>scaffold_4                       
+1            7558258  S  1        7558258
+>scaffold_5                       
+1            5940982  S  1        5940982
+>scaffold_6                       
+1            5597275  S  1        5597275
+>scaffold_7                       
+1            2855234  S  1        2855234
+2855235      2857211  F           
+2857212      4418486  S  2855435  4416709
+>scaffold_8                       
+1            248000   S  1        248000
+248001       4560544  S  248201   4560744
+```
+
+5. Run bbmap to see if there are any gaps remaining
+```
+nano 03_run_bbmap_stats.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=run_yahs
+#SBATCH --nodes=1
+#SBATCH --ntasks=30
+#SBATCH --mem=50G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=24:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate bbmap
+
+for file in *.scaff_seqs
+do
+  	outfile=$(basename $file | sed 's/.scaff_seqs/scaff_seqs.stats.txt/')
+        /nfs/home/lwy647/.conda/envs/bbmap/bin/stats.sh -Xmx20g \
+                in=$file \
+                > $outfile
+done
+```
+```
+sbatch 03_run_bbmap_stats.qsh
+```
+
+Results:
+```
+A	C	G	T	N	IUPAC   Other   GC	GC_stdev
+0.2502  0.2499  0.2499  0.2500  0.0000  0.0000  0.0000  0.4998  0.0106
+
+Main genome scaffold total:             8
+Main genome contig total:               8
+Main genome scaffold sequence total:    46.655 MB
+Main genome contig sequence total:      46.655 MB       0.000% gap
+Main genome scaffold N/L50:             4/5.597 MB
+Main genome contig N/L50:               4/5.597 MB
+Main genome scaffold N/L90:             7/4.418 MB
+Main genome contig N/L90:               7/4.418 MB
+Max scaffold length:                    8.889 MB
+Max contig length:                      8.889 MB
+Number of scaffolds > 50 KB:            8
+% main genome in scaffolds > 50 KB:     100.00%
 
 
+Minimum         Number          Number          Total           Total           Scaffold
+Scaffold        of              of              Scaffold        Contig          Contig
+Length          Scaffolds       Contigs         Length          Length          Coverage
+--------        --------------  --------------  --------------  --------------  --------
+    All                      8               8      46,654,619      46,654,619   100.00%
+  25 KB                      8               8      46,654,619      46,654,619   100.00%
+  50 KB                      8               8      46,654,619      46,654,619   100.00%
+ 100 KB                      8               8      46,654,619      46,654,619   100.00%
+ 250 KB                      8               8      46,654,619      46,654,619   100.00%
+ 500 KB                      8               8      46,654,619      46,654,619   100.00%
+   1 MB                      8               8      46,654,619      46,654,619   100.00%
+ 2.5 MB                      8               8      46,654,619      46,654,619   100.00%
+   5 MB                      5               5      33,288,030      33,288,030   100.00%
+```
+* There are no gaps in my assembly now, which is great. I'm going to rerun BUSCO, compleasm, and merqury one last time on the this nuclear genome, but I'm also going to make a new fasta file where I add my mitochondrial genome to the end of my nuclear genome and run all the stats on that as well-to compare stats with and without the mitochondrial genome addition.
+
+
+</details>
+</p>
+
+
+<details><summary> 13. Final Assembly Stats (post-gap closing) </summary>
+<p>
+
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/13_final_assembly_stats_postgapclosing`
+
+1. Link over the final, filtered gap-closed nuclear assembly and the mitochondrial assembly.
+```
+ln -s ../12_tgsgapcloser/dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.tgsgapcloser.scaff_seqs .
+ln -s ../07_mitochondria_filtering/dd_100X_oatk.mito.ctg.fasta .
+``` 
+
+2. Rename the nuclear assembly to have the `.fasta` extension
+```
+mv dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.tgsgapcloser.scaff_seqs dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.tgsgapcloser.scaff_seqs.fasta
+```
+
+3. Combine the nuclear and mitochondrial assemblies together into a new file to compare genome stats with just the nuclear assembly.
+```
+cat dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.tgsgapcloser.scaff_seqs.fasta dd_100X_oatk.mito.ctg.fasta > dd_as111_100x_final_nu_final_mt_combined.fasta
+```
+
+4.  Re-run bbmap, BUSCO, compleasm, and merqury
+```
+sbatch run_bbmap_stats_nu_mt.qsh
+sbatch run_bbmap_stats_nu.qsh
+sbatch run_busco-sordariomycetes_nu_mt.qsh
+sbatch run_busco-sordariomycetes_nu.qsh
+sbatch run_busco-ascomycota_nu_mt.qsh
+sbatch run_busco-ascomycota_nu.qsh
+sbatch run_compleasm-sordariomycetes_nu_mt.qsh
+sbatch run_compleasm-sordariomycetes_nu.qsh
+sbatch run_compleasm-ascomycota_nu_mt.qsh
+sbatch run_compleasm-ascomycota_nu.qsh
+sbatch run_merqury_nu_mt.qsh
+sbatch run_merqury_nu.qsh
+```
+
+As with the previous assembly stats, they will be listed here: [https://docs.google.com/spreadsheets/d/1FhfEinSs8zWoisZn9Ed65BKP31MQmuHhWFVZW-ddPc0/edit#gid=1145101668](https://docs.google.com/spreadsheets/d/1FhfEinSs8zWoisZn9Ed65BKP31MQmuHhWFVZW-ddPc0/edit#gid=1145101668)
 
 </details>
 </p>
