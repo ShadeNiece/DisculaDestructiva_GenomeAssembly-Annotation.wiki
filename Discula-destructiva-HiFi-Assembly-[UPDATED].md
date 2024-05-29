@@ -2397,6 +2397,7 @@ Length          Scaffolds       Contigs         Length          Length          
  2.5 MB                      8              10      46,653,042      46,652,642   100.00%
    5 MB                      5               5      33,288,030      33,288,030   100.00%
 ```
+* There is still 0.001% gaps in my assembly, so I'm going to try running tgsgapcloser to see if I can get a completely gapless assembly.
 
 BUSCO:
 ```
@@ -2424,9 +2425,122 @@ N:3817
 ```
 
 Merqury:
+
+merqury_hifi_dd_as111_100X.completeness.stats
+```
+dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL    all     43477402        44163601        98.4462
+```
+merqury_hifi_dd_as111_100X.qv
+```
+dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL    10	46652482        78.9932 1.26089e-08
 ```
 
+</details>
+</p>
+
+
+<details><summary> 12. TGS-GapCloser </summary>
+<p>
+
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/12_tgsgapcloser`
+
+1. Copy the `FINAL.fa` assembly and the raw hifi reads. (I'm just going to use the downsampled (100X) raw hifi reads to see how that does with closing the gaps.
 ```
+cp ../11_final_assembly_stats/*.FINAL.fa .
+cp ../03_hifiasm/dd_as111_100X.fastq.gz .
+```
+2. Convert the raw hifi `fastq` to `fasta`
+```
+nano 01_run_fastq2fasta.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=run_yahs
+#SBATCH --nodes=1
+#SBATCH --ntasks=30
+#SBATCH --mem=10G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=5:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate seqtk
+
+seqtk seq -a dd_as111_100X.fastq.gz > dd_as111_100X.fasta
+```
+```
+sbatch 01_run_fastq2fasta.qsh
+```
+
+3. Install TGS-GapCloser
+```
+conda create -n tgsgapcloser
+conda activate tgsgapcloser
+conda install -c bioconda minimap2
+conda install -c bioconda tgsgapcloser
+```
+
+4. Run TGS-GapCloser
+```
+nano 02_run_tgsgapcloser.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=run_yahs
+#SBATCH --nodes=1
+#SBATCH --ntasks=30
+#SBATCH --mem=50G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=24:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate tgsgapcloser
+
+#samtools_path=/home/zsmith10/miniconda3/envs/tgsgapcloser/bin/samtools
+#pilon_path=/home/zsmith10/miniconda3/envs/tgsgapcloser/bin/pilon
+#racon_path=/home/zsmith10/miniconda3/envs/tgsgapcloser/bin/racon
+#java_path=/home/zsmith10/miniconda3/envs/tgsgapcloser/bin/java
+
+
+for reference_fasta in *.FINAL.fa
+do
+  	pb_reads=$(ls -1 *100X.fasta)
+        out_prefix=$(echo $reference_fasta | sed 's/.fa/.tgsgapcloser/')
+
+        echo $reference_fasta
+        echo $pb_reads
+        echo $out_prefix
+
+        tgsgapcloser \
+                --scaff $reference_fasta \
+                --reads $pb_reads \
+                --output $out_prefix \
+                --ne \
+                --minmap_arg '-x asm20' \
+                --thread 30 \
+                >$out_prefix.log 2>$out_prefix.err
+
+        rm done_step*
+done
+
+#                --pilon $pilon_path \
+#                --racon $racon_path \
+#                --samtools $samtools_path \
+#                --java $java_path \
+#                --tgstype ont \
+```
+```
+sbatch 02_run_tgsgapcloser.qsh
+```
+
+
 
 </details>
 </p>
