@@ -87,10 +87,53 @@ sbatch 02_run_repeatmodeler.qsh
 </details>
 </p>
 
-<details><summary> 02. RepeatMasker </summary>
+<details><summary> 02. RepeatMasker (version 4.1.5) </summary>
 <p>
 
-text
+1. Conda install RepeatMasker
+```
+conda create -n repeatmasker -c conda-forge -c bioconda repeatmasker
+conda activate repeatmodeler
+```
+
+2. Merge all the repeat libraries
+```
+cat <RepeatMasker/Libraries/*-rm.fa> <RepeatMasker/Libraries/RMRB.fasta> <path to your families.fa> > Discula_totalRepeatLib.fa
+```
+
+3. Run RepeatMasker
+```
+nano run_repeatmasker.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=repeatmasker
+#SBATCH --nodes=1
+#SBATCH --ntasks=50
+#SBATCH --mem=100G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus-bigmem
+#SBATCH --qos=campus-bigmem
+#SBATCH --time=24:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate repeatmasker
+
+RepeatMasker \
+        -lib Discula_totalRepeatLib.fa \
+        -e rmblast \
+        -pa 10 \
+        -nolow \
+        -xsmall \
+        -gff \
+        Redbud_Genome_Hap2.fasta \
+        >& Redbud_1.0.0_RMasker.out
+```
+```
+sbatch run_repeatmasker
+```
 
 </details>
 </p>
