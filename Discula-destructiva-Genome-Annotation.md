@@ -84,6 +84,22 @@ sbatch 02_run_repeatmodeler.qsh
 * `families.stk` file: Seed alignments for each family identified.
 * `rmod.log`: Execution log.  Useful for reproducing results.
 
+5. Get stats
+```
+nano 03_stats.qsh
+```
+```
+# Step 1: Extract sequence names from the FASTA file
+grep "^>" discula-families.fa | awk '{print substr($0, 2)}' > repeat_names.txt
+
+# Step 2: Extract repeat IDs and count occurrences
+awk 'BEGIN {FS = "#"} {print $2}' repeat_names.txt | awk '{a[$1]++} END {for(k in a) {print k, a[k]}}' > repeat_counts.txt
+```
+```
+bash 03_stats.qsh
+```
+
+
 </details>
 </p>
 
