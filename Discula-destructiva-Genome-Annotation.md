@@ -80,7 +80,9 @@ sbatch 02_run_repeatmodeler.qsh
 * `LTRStruct`: the LTR structural discovery pipeline ( LTR_Harvest and
         LTR_retreiver ) gets combined with results from the RepeatScout/RECON
         pipeline. (this was in the RepeatModeler documentation, so I'm trying this)
-* the `run.out` file should be saved because it contains the random number generator seed so that the sampling process may be reproduced if necessary.
+* `families.fa` file: Consensus sequences for each family identified.
+* `families.stk` file: Seed alignments for each family identified.
+* `rmod.log`: Execution log.  Useful for reproducing results.
 
 </details>
 </p>
