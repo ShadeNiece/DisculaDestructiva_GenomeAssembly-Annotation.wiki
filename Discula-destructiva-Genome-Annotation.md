@@ -1,0 +1,118 @@
+## Background
+* Annotation will be ran using the genome assembly that has the mitochondrial contig added to the end of the nuclear assembly:
+`/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/13_final_assembly_stats_postgapclosing/dd_as111_100x_final_nu_final_mt_combined.fasta`
+
+<details><summary> 01. RepeatModeler (version 2.0.5)</summary>
+<p>
+
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/01_repeatmodeler`
+
+Documentation: [https://github.com/Dfam-consortium/RepeatModeler](https://github.com/Dfam-consortium/RepeatModeler)
+1. Conda install RepeatModeler
+```
+conda create -n repeatmodeler -c conda-forge -c bioconda repeatmodeler
+conda activate repeatmodeler
+```
+
+2. Link the assembly fasta
+```
+ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/13_final_assembly_stats_postgapclosing/dd_as111_100x_final_nu_final_mt_combined.fasta .
+```
+
+3. Create a database for RepeatModeler
+```
+nano 01_make_database.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=rm_make_database
+#SBATCH --nodes=1
+#SBATCH --ntasks=30
+#SBATCH --mem=100G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=5:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate repeatmodeler
+
+BuildDatabase \
+        -name discula \
+        ../dd_as111_100x_final_nu_final_mt_combined.fasta
+```
+* `-name`: whatever you want to name the database that you're creating
+```
+sbatch 01_make_database.qsh
+```
+
+4. Run RepeatModeler
+```
+nano 02_run_repeatmodeler.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=rm_make_database
+#SBATCH --nodes=1
+#SBATCH --ntasks=50
+#SBATCH --mem=100G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus-bigmem
+#SBATCH --qos=campus-bigmem
+#SBATCH --time=24:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate repeatmodeler
+
+RepeatModeler \
+        -database discula \
+        -threads 50 \
+        -LTRStruct \
+        >& run.out
+```
+```
+sbatch 02_run_repeatmodeler.qsh
+```
+* `LTRStruct`: the LTR structural discovery pipeline ( LTR_Harvest and
+        LTR_retreiver ) gets combined with results from the RepeatScout/RECON
+        pipeline. (this was in the RepeatModeler documentation, so I'm trying this)
+* the `run.out` file should be saved because it contains the random number generator seed so that the sampling process may be reproduced if necessary.
+
+</details>
+</p>
+
+<details><summary> 02. RepeatMasker </summary>
+<p>
+
+text
+
+</details>
+</p>
+
+<details><summary> 03. STAR </summary>
+<p>
+
+text
+
+</details>
+</p>
+
+<details><summary> 04. BRAKER3 </summary>
+<p>
+
+text
+
+</details>
+</p>
+
+<details><summary> 05. EnTAP </summary>
+<p>
+
+text
+
+</details>
+</p>
