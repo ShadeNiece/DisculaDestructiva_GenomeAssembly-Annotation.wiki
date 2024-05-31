@@ -106,10 +106,34 @@ bash 03_stats.qsh
 <details><summary> 02. RepeatMasker (version 4.1.5) </summary>
 <p>
 
-1. Conda install RepeatMasker
+1. Install RepeatMasker (Conda install not recommended by developers)
 ```
-conda create -n repeatmasker -c conda-forge -c bioconda repeatmasker
-conda activate repeatmodeler
+# Download and Unpack RepeatMasker
+cd /lustre/isaac/proj/UTK0032/sniece/software
+mkdir RepeatMasker
+cd RepeatMasker
+wget https://www.repeatmasker.org/RepeatMasker/RepeatMasker-4.1.6.tar.gz
+tar -xzvf RepeatMasker-4.1.6.tar.gz
+
+# Download and Install TRF
+# do the following within the RepeatMasker directory
+mkdir trf
+cd trf
+wget https://github.com/Benson-Genomics-Lab/TRF/archive/refs/tags/v4.09.1.tar.gz
+tar -xzvf v4.09.1.tar.gz
+
+# Download RMBlast search engine
+cd /lustre/isaac/proj/UTK0032/sniece/software/RepeatMasker/RepeatMasker
+wget https://www.repeatmasker.org/rmblast/rmblast-2.14.1+-x64-linux.tar.gz
+tar -xzvf rmblast-2.14.1+-x64-linux.tar.gz
+
+# Download the complete DFAM database
+cd /lustre/isaac/proj/UTK0032/sniece/software/RepeatMasker/RepeatMasker/Libraries
+wget https://www.dfam.org/releases/Dfam_3.8/families/FamDB/dfam38_full.0.h5.gz
+
+# Configure RepeatMasker
+cd /lustre/isaac/proj/UTK0032/sniece/software/RepeatMasker
+perl ./configure
 ```
 
 2. Merge all the repeat libraries
