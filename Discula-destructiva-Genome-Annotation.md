@@ -130,6 +130,9 @@ tar -xzvf rmblast-2.14.1+-x64-linux.tar.gz
 # Download the complete DFAM database
 cd /lustre/isaac/proj/UTK0032/sniece/software/RepeatMasker/RepeatMasker/Libraries
 wget https://www.dfam.org/releases/Dfam_3.8/families/FamDB/dfam38_full.0.h5.gz
+mv dfam38_full.0.h5.gz famdb/
+
+
 
 # Configure RepeatMasker
 cd /lustre/isaac/proj/UTK0032/sniece/software/RepeatMasker
