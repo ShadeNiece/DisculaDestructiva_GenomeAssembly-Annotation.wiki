@@ -123,20 +123,34 @@ wget https://github.com/Benson-Genomics-Lab/TRF/archive/refs/tags/v4.09.1.tar.gz
 tar -xzvf v4.09.1.tar.gz
 
 # Download RMBlast search engine
-cd /lustre/isaac/proj/UTK0032/sniece/software/RepeatMasker/RepeatMasker
-wget https://www.repeatmasker.org/rmblast/rmblast-2.14.1+-x64-linux.tar.gz
-tar -xzvf rmblast-2.14.1+-x64-linux.tar.gz
+
 
 # Download the complete DFAM database
+# https://www.dfam.org/releases/Dfam_3.8/families/FamDB/README.txt has more info on which specific family db you should download based on your organism. I work with a fungus, so I'm downloading partition 0.
 cd /lustre/isaac/proj/UTK0032/sniece/software/RepeatMasker/RepeatMasker/Libraries
 wget https://www.dfam.org/releases/Dfam_3.8/families/FamDB/dfam38_full.0.h5.gz
 mv dfam38_full.0.h5.gz famdb/
+gunzip dfam38_full.0.h5.gz
 
-
+# Download the RepBase RepeatMasker Edition
+# This seems to be a paid subscription, but we have the `RMRB.fasta` on pickett_shared, so I just secure copied that to my Isaac directory.
+# In Sphinx: 
+cd /pickett_shared/software/RepeatMasker/Libraries
+scp *RMRB* 'lwy647@login.isaac.utk.edu:/lustre/isaac/proj/UTK0032/sniece/software/RepeatMasker/RepeatMasker/Libraries'
 
 # Configure RepeatMasker
 cd /lustre/isaac/proj/UTK0032/sniece/software/RepeatMasker
 perl ./configure
+```
+
+Pull out all the fungi seas from the dam library. Per Trinity's documentation, Meg made a script to do this for White Oak on Sphinx. I'm just going to copy the python script to my Libraries directory in Isaac.
+```
+# In Sphinx
+cd /pickett_shared/software/RepeatMasker
+scp famdb.py 'lwy647@login.isaac.utk.edu:/lustre/isaac/proj/UTK0032/sniece/software/RepeatMasker/RepeatMasker/Libraries/famdb'
+
+# In Isaac
+python3 famdb.py -i dfam38_full.0.h5 families --format fasta_name --include-class-in-name --ancestors --descendants 'fungi' > fungi-rm.fa
 ```
 
 2. Merge all the repeat libraries
