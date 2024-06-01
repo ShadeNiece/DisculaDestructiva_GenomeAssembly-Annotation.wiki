@@ -106,90 +106,112 @@ bash 03_stats.qsh
 <details><summary> 02. RepeatMasker (version 4.1.5) </summary>
 <p>
 
-1. Install RepeatMasker (Conda install not recommended by developers)
+Working Directory: `/pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/02_RepeatMasker`
+
+I tried to install RepeatMasker on Isaac, and I eventually gave up due to how long it was taking to troubleshoot. Also, conda install is not recommended by developers (things get left out of the install), and there are a bunch of dependencies so I just used Sphinx. The below is everything I initially tried on Isaac before moving to Sphinx-just keeping here in case it's needed in the future.
 ```
-# Download and Unpack RepeatMasker
+## Download and Unpack RepeatMasker
 cd /lustre/isaac/proj/UTK0032/sniece/software
 mkdir RepeatMasker
 cd RepeatMasker
 wget https://www.repeatmasker.org/RepeatMasker/RepeatMasker-4.1.6.tar.gz
 tar -xzvf RepeatMasker-4.1.6.tar.gz
 
-# Download and Install TRF
+## Download and Install TRF
 # do the following within the RepeatMasker directory
 mkdir trf
 cd trf
 wget https://github.com/Benson-Genomics-Lab/TRF/archive/refs/tags/v4.09.1.tar.gz
 tar -xzvf v4.09.1.tar.gz
 
-# Download RMBlast search engine
+## Download RMBlast search engine
+cd /lustre/isaac/proj/UTK0032/sniece/software/RepeatMasker/RepeatMasker
+wget https://www.repeatmasker.org/rmblast/rmblast-2.14.1+-x64-linux.tar.gz
+tar -xzvf rmblast-2.14.1+-x64-linux.tar.gz
 
-
-# Download the complete DFAM database
+## Download the complete DFAM database
 # https://www.dfam.org/releases/Dfam_3.8/families/FamDB/README.txt has more info on which specific family db you should download based on your organism. I work with a fungus, so I'm downloading partition 0.
 cd /lustre/isaac/proj/UTK0032/sniece/software/RepeatMasker/RepeatMasker/Libraries
 wget https://www.dfam.org/releases/Dfam_3.8/families/FamDB/dfam38_full.0.h5.gz
 mv dfam38_full.0.h5.gz famdb/
 gunzip dfam38_full.0.h5.gz
 
-# Download the RepBase RepeatMasker Edition
+## Download the RepBase RepeatMasker Edition
 # This seems to be a paid subscription, but we have the `RMRB.fasta` on pickett_shared, so I just secure copied that to my Isaac directory.
 # In Sphinx: 
 cd /pickett_shared/software/RepeatMasker/Libraries
 scp *RMRB* 'lwy647@login.isaac.utk.edu:/lustre/isaac/proj/UTK0032/sniece/software/RepeatMasker/RepeatMasker/Libraries'
 
-# Configure RepeatMasker
-cd /lustre/isaac/proj/UTK0032/sniece/software/RepeatMasker
+## Configure RepeatMasker
+cd /lustre/isaac/proj/UTK0032/sniece/software/RepeatMasker/RepeatMasker
 perl ./configure
 ```
 
-Pull out all the fungi seas from the dam library. Per Trinity's documentation, Meg made a script to do this for White Oak on Sphinx. I'm just going to copy the python script to my Libraries directory in Isaac.
+1. Pull out all the fungi sequences from the dfam library. Per [Trinity's documentation](https://github.com/statonlab/StatonLabDocs/wiki/Dogwood-App-Spring-v.-1.0.0-Genome-Annotation), Meg made a script to do this for White Oak on Sphinx. I'm just going to copy the entire RepeatMasker folder in pickett_shared to my own software directory in pickett_sphinx and run the command to get the fungi sequences instead of the eudicotyledons.
 ```
 # In Sphinx
-cd /pickett_shared/software/RepeatMasker
-scp famdb.py 'lwy647@login.isaac.utk.edu:/lustre/isaac/proj/UTK0032/sniece/software/RepeatMasker/RepeatMasker/Libraries/famdb'
-
-# In Isaac
-python3 famdb.py -i dfam38_full.0.h5 families --format fasta_name --include-class-in-name --ancestors --descendants 'fungi' > fungi-rm.fa
+cd /pickett_sphinx/projects/lwy647/software
+cp -r /pickett_shared/software/RepeatMasker .
+cd RepeatMasker/Libraries
+python3 ../famdb.py -i Dfam.h5 families --format fasta_name --include-class-in-name --ancestors --descendants 'fungi' > fungi-rm.fa
+ls -lh #to make sure the file isn't empty
+scp fungi-rm.fa 'lwy647@login.isaac.utk.edu:/lustre/isaac/proj/UTK0032/sniece/software/RepeatMasker/RepeatMasker/Libraries'
 ```
 
 2. Merge all the repeat libraries
 ```
-cat <RepeatMasker/Libraries/*-rm.fa> <RepeatMasker/Libraries/RMRB.fasta> <path to your families.fa> > Discula_totalRepeatLib.fa
+cd /pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/02_RepeatMasker
+```
+```
+nano 01_merge_repeat_libs.sh
+```
+```
+cat /pickett_sphinx/projects/lwy647/software/RepeatMasker/Libraries/fungi-rm.fa /pickett_shared/software/RepeatMasker/Libraries/RMRB.fasta ./discula-families.fa > discula_totalRepeatLib.fa
 ```
 
-3. Run RepeatMasker
+3. Link the genome assembly from Isaac
 ```
-nano run_repeatmasker.qsh
+## In Isaac
+cd /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation
+scp dd_as111_100x_final_nu_final_mt_combined.fasta 'lwy647@sphinx.ag.utk.edu:/pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation'
 ```
-```
-#!/bin/bash
-#SBATCH --job-name=repeatmasker
-#SBATCH --nodes=1
-#SBATCH --ntasks=50
-#SBATCH --mem=100G
-#SBATCH -A ACF-UTK0032
-#SBATCH --partition=campus-bigmem
-#SBATCH --qos=campus-bigmem
-#SBATCH --time=24:00:00
-#SBATCH --mail-type=BEGIN,END,FAIL
-#SBATCH --mail-user=lwy647@vols.utk.edu
 
-eval "$(conda shell.bash hook)"
-conda activate repeatmasker
-
-RepeatMasker \
-        -lib Discula_totalRepeatLib.fa \
+4. Run RepeatMasker to soft mask the genome
+```
+nano 02_run_repeatmasker.qsh
+```
+```
+/pickett_shared/software/RepeatMasker/RepeatMasker \
+        -lib discula_totalRepeatLib.fa \
         -e rmblast \
-        -pa 10 \
+        -pa 4 \
         -nolow \
         -xsmall \
         -gff \
-        Redbud_Genome_Hap2.fasta \
-        >& Redbud_1.0.0_RMasker.out
+        ../dd_as111_100x_final_nu_final_mt_combined.fasta \
+        >& dd_1.0.0_RMasker.out
 ```
 ```
-sbatch run_repeatmasker
+screen -S RepeatMasker
+```
+```
+bash 02_run_repeatmasker.qsh
+```
+
+5. Get stats on % of genome that was masked
+```
+cp /home/lwy647/scripts/calcPercentMasked_Chr-vs-Scaff.py /pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/02_RepeatMasker
+```
+```
+nano 03_calcPercentMasked_Chr-vs-Scaff.sh
+```
+```
+python calcPercentMasked_Chr-vs-Scaff.py dd_as111_100x_final_nu_final_mt_combined.fasta.masked
+```
+
+Results:
+```
+
 ```
 
 </details>
