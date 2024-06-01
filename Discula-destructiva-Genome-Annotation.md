@@ -198,7 +198,7 @@ screen -S RepeatMasker
 bash 02_run_repeatmasker.qsh
 ```
 
-5. Get stats on % of genome that was masked
+5. Get % of genome that was soft masked
 ```
 cp /home/lwy647/scripts/calcPercentMasked_Chr-vs-Scaff.py /pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/02_RepeatMasker
 ```
@@ -206,12 +206,69 @@ cp /home/lwy647/scripts/calcPercentMasked_Chr-vs-Scaff.py /pickett_sphinx/projec
 nano 03_calcPercentMasked_Chr-vs-Scaff.sh
 ```
 ```
-python calcPercentMasked_Chr-vs-Scaff.py dd_as111_100x_final_nu_final_mt_combined.fasta.masked
+python calcPercentMasked_Chr-vs-Scaff.py ../dd_as111_100x_final_nu_final_mt_combined.fasta.masked
 ```
+kept getting "divide by zero" error but let's look at the `dd_as111_100x_final_nu_final_mt_combined.fasta.tbl`
 
-Results:
 ```
+==================================================
+file name: dd_as111_100x_final_nu_final_mt_combined.fasta
+sequences:             9
+total length:   46887432 bp  (46887432 bp excl N/X-runs)
+GC level:         49.89 %
+bases masked:    7212922 bp ( 15.38 %)
+==================================================
+               number of      length   percentage
+               elements*    occupied  of sequence
+--------------------------------------------------
+Retroelements         4745      5821510 bp   12.42 %
+   SINEs:               15          622 bp    0.00 %
+   Penelope            125         6389 bp    0.01 %
+   LINEs:             1376       360136 bp    0.77 %
+    CRE/SLACS           12          622 bp    0.00 %
+     L2/CR1/Rex         98         6357 bp    0.01 %
+     R1/LOA/Jockey     290        17415 bp    0.04 %
+     R2/R4/NeSL         42         3131 bp    0.01 %
+     RTE/Bov-B          58         3663 bp    0.01 %
+     L1/CIN4           114         6591 bp    0.01 %
+   LTR elements:      3354      5460752 bp   11.65 %
+     BEL/Pao             0            0 bp    0.00 %
+     Ty1/Copia        1385      2964934 bp    6.32 %
+     Gypsy/DIRS1       999      2184402 bp    4.66 %
+       Retroviral        0            0 bp    0.00 %
 
+DNA transposons       2611       530880 bp    1.13 %
+   hobo-Activator      488        26366 bp    0.06 %
+   Tc1-IS630-Pogo      591       422869 bp    0.90 %
+   En-Spm                0            0 bp    0.00 %
+   MULE-MuDR           213        11588 bp    0.02 %
+   PiggyBac             19          895 bp    0.00 %
+   Tourist/Harbinger    96         5129 bp    0.01 %
+   Other (Mirage,       19         1073 bp    0.00 %
+    P-element, Transib)
+
+Rolling-circles        204        12753 bp    0.03 %
+
+Unclassified:         4716       778781 bp    1.66 %
+
+Total interspersed repeats:     7131171 bp   15.21 %
+
+
+Small RNA:              83        61588 bp    0.13 %
+
+Satellites:             88         5929 bp    0.01 %
+Simple repeats:         25         1895 bp    0.00 %
+Low complexity:          0            0 bp    0.00 %
+==================================================
+
+* most repeats fragmented by insertions or deletions
+  have been counted as one element
+
+
+RepeatMasker version 4.1.3-p1 , default mode
+
+run with rmblastn version 2.14.0+
+The query was compared to classified sequences in "discula_totalRepeatLib.fa"
 ```
 
 </details>
