@@ -103,7 +103,7 @@ bash 03_stats.qsh
 </details>
 </p>
 
-<details><summary> 02. RepeatMasker (version 4.1.5) </summary>
+<details><summary> 02. RepeatMasker (version 4.1.3) </summary>
 <p>
 
 Working Directory: `/pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/02_RepeatMasker`
