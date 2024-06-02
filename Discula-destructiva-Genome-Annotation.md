@@ -278,6 +278,7 @@ The query was compared to classified sequences in "discula_totalRepeatLib.fa"
 <p>
 
 Directory: /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/03_STAR
+* This steps simultaneously serves as a step for my RNAseq/DGE study. The GitHub for that can be found [here](https://github.com/ShadeNiece/DisculaDestructiva_RNAseq_TranscriptomeAssembly/wiki).
 
 1. Download STAR
 ```
@@ -397,8 +398,9 @@ nano 02_STAR_RNAseq_mapping.qsh
         --runThreadN 40 \
 >& star_dd_as111.out
 ```
+
+I had to increase the maximum number of open file descriptors. STAR required a higher limit than the current setting.
 ```
-# I had to increase the maximum number of open file descriptors. STAR required a higher limit than the current setting.
 # Check the current limit
 ulimit -n
 # Change limit
