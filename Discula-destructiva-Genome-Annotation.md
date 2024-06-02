@@ -326,6 +326,23 @@ echo "Files merged successfully"
 sbatch merge_reads.qsh
 ```
 
+3. Index soft masked genome
+First, make a directory to hold the indexed genome
+```
+cd /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/03_STAR
+mkdir dd_genome_index
+```
+
+Next, index the genome using STAR
+```
+nano 01_index_genome.qsh
+```
+```
+
+```
+```
+sbatch 01_index_genome.qsh
+```
 
 
 
