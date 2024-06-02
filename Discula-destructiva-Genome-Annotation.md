@@ -274,10 +274,60 @@ The query was compared to classified sequences in "discula_totalRepeatLib.fa"
 </details>
 </p>
 
-<details><summary> 03. STAR </summary>
+<details><summary> 03. STAR (version 2.7.11b)</summary>
 <p>
 
-text
+Directory: /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/03_STAR
+
+1. Download STAR
+```
+cd /lustre/isaac/proj/UTK0032/sniece/software
+mkdir STAR
+cd STAR
+wget https://github.com/alexdobin/STAR/archive/2.7.11b.tar.gz
+tar -xzf 2.7.11b.tar.gz
+```
+* Path to STAR executable: `/lustre/isaac/proj/UTK0032/sniece/software/STAR/STAR-2.7.11b/bin/Linux_x86_64/STAR`
+
+2. Link all the RNAseq reads to the working directory and cat them all into R1 & R2
+```
+cd /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/03_STAR/RNAseq_reads
+ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/raw_data/* .
+```
+```
+nano merge_reads.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=merge_rnaseq_reads
+#SBATCH --nodes=1
+#SBATCH --ntasks=50
+#SBATCH --mem=50G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus-bigmem
+#SBATCH --qos=campus-bigmem
+#SBATCH --time=24:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+# Create arrays of R1 and R2 files
+r1_files=(*_R1_*.fastq.gz)
+r2_files=(*_R2_*.fastq.gz)
+
+# Merge R1 files
+cat "${r1_files[@]}" > merged_R1.fastq.gz
+
+# Merge R2 files
+cat "${r2_files[@]}" > merged_R2.fastq.gz
+
+echo "Files merged successfully"
+```
+```
+sbatch merge_reads.qsh
+```
+
+
+
 
 </details>
 </p>
