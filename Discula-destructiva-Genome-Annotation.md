@@ -333,13 +333,38 @@ cd /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/03_STAR
 mkdir dd_genome_index
 ```
 
+Next, secure copy the masked genome assembly from Sphinx to the current directory in Isaac.
+```
+# In Sphinx:
+cd /pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/02_RepeatMasker
+scp dd_as111_100x_final_nu_final_mt_combined.fasta.masked 'lwy647@login.isaac.utk.edu:/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/03_STAR'
+```
+
 Next, index the genome using STAR
 ```
 nano 01_index_genome.qsh
 ```
 ```
+#!/bin/bash
+#SBATCH --job-name=run_star
+#SBATCH --nodes=1
+#SBATCH --ntasks=40
+#SBATCH --mem=100G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus-bigmem
+#SBATCH --qos=campus-bigmem
+#SBATCH --time=24:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
 
+/lustre/isaac/proj/UTK0032/sniece/software/STAR/STAR-2.7.11b/bin/Linux_x86_64/STAR \
+        --runMode genomeGenerate \
+        --genomeDir dd_genome_index \
+        --genomeSAindexNbases 12 \
+        --genomeFastaFiles dd_as111_100x_final_nu_final_mt_combined.fasta.masked \
+        --runThreadN 40
 ```
+* `--genomeSAindexNbases`: (log2(genome_length) / 2) - 1 => (log2(47,000,000) / 2) - 1 = ~12
 ```
 sbatch 01_index_genome.qsh
 ```
