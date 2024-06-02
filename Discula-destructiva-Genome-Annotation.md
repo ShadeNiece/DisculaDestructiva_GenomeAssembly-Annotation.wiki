@@ -287,7 +287,7 @@ cd STAR
 wget https://github.com/alexdobin/STAR/archive/2.7.11b.tar.gz
 tar -xzf 2.7.11b.tar.gz
 ```
-* Path to STAR executable: `/lustre/isaac/proj/UTK0032/sniece/software/STAR/STAR-2.7.11b/bin/Linux_x86_64/STAR`
+* Path to STAR executable: `/lustre/isaac/proj/UTK0032/sniece/software/STAR/STAR-2.7.11b/bin/Linux_x86_64_static/STAR`
 
 2. Link all the RNAseq reads to the working directory and cat them all into R1 & R2
 ```
@@ -357,7 +357,7 @@ nano 01_index_genome.qsh
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
 
-/lustre/isaac/proj/UTK0032/sniece/software/STAR/STAR-2.7.11b/bin/Linux_x86_64/STAR \
+/lustre/isaac/proj/UTK0032/sniece/software/STAR/STAR-2.7.11b/bin/Linux_x86_64_static/STAR \
         --runMode genomeGenerate \
         --genomeDir dd_genome_index \
         --genomeSAindexNbases 12 \
