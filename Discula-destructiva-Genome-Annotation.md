@@ -360,14 +360,54 @@ nano 01_index_genome.qsh
 /lustre/isaac/proj/UTK0032/sniece/software/STAR/STAR-2.7.11b/bin/Linux_x86_64_static/STAR \
         --runMode genomeGenerate \
         --genomeDir dd_genome_index \
-        --genomeSAindexNbases 12 \
+        --genomeSAindexNbases 11 \
         --genomeFastaFiles dd_as111_100x_final_nu_final_mt_combined.fasta.masked \
         --runThreadN 40
 ```
-* `--genomeSAindexNbases`: (log2(genome_length) / 2) - 1 => (log2(47,000,000) / 2) - 1 = ~12
+* `--genomeSAindexNbases`: (log2(genome_length) / 2) - 1 => (log2(47,000,000) / 2) - 1 = ~11
 ```
 sbatch 01_index_genome.qsh
 ```
+
+4. STAR Mapping RNAseq Data
+```
+nano 02_STAR_RNAseq_mapping.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=run_star
+#SBATCH --nodes=1
+#SBATCH --ntasks=40
+#SBATCH --mem=100G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus-bigmem
+#SBATCH --qos=campus-bigmem
+#SBATCH --time=24:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+/lustre/isaac/proj/UTK0032/sniece/software/STAR/STAR-2.7.11b/bin/Linux_x86_64_static/STAR \
+        --genomeDir dd_genome_index \
+        --readFilesIn ./RNAseq_reads/merged_R1.fastq.gz ./RNAseq_reads/merged_R2.fastq.gz \
+        --readFilesCommand zcat \
+        --outFileNamePrefix dd_as111-rna \
+        --outSAMtype BAM SortedByCoordinate \
+        --outSAMstrandField intronMotif \
+        --limitBAMsortRAM 107374182400 \
+        --runThreadN 40 \
+>& star_dd_as111.out
+```
+```
+# I had to increase the maximum number of open file descriptors. STAR required a higher limit than the current setting.
+# Check the current limit
+ulimit -n
+# Change limit
+ulimit -n 4096
+```
+```
+sbatch 02_STAR_RNAseq_mapping.qsh
+```
+
 
 
 
