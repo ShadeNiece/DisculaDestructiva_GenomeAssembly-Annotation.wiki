@@ -393,16 +393,74 @@ ulimit -n 4096
 sbatch 02_STAR_RNAseq_mapping.qsh
 ```
 
+* Upon successful completion, STAR will generate a file named `<prefix>-rnaLog.final.out` with stats about mapping.
+* Here is my `dd_as111-rnaLog.final.out`:
+```
+                                 Started job on |	Jun 05 10:42:04
+                             Started mapping on |	Jun 05 10:42:04
+                                    Finished on |	Jun 05 11:46:07
+       Mapping speed, Million of reads per hour |	183.49
 
+                          Number of input reads |	195877513
+                      Average input read length |	302
+                                    UNIQUE READS:
+                   Uniquely mapped reads number |	166801805
+                        Uniquely mapped reads % |	85.16%
+                          Average mapped length |	297.49
+                       Number of splices: Total |	77102939
+            Number of splices: Annotated (sjdb) |	0
+                       Number of splices: GT/AG |	72226779
+                       Number of splices: GC/AG |	4543990
+                       Number of splices: AT/AC |	24329
+               Number of splices: Non-canonical |	307841
+                      Mismatch rate per base, % |	0.33%
+                         Deletion rate per base |	0.01%
+                        Deletion average length |	1.54
+                        Insertion rate per base |	0.00%
+                       Insertion average length |	1.37
+                             MULTI-MAPPING READS:
+        Number of reads mapped to multiple loci |	2002023
+             % of reads mapped to multiple loci |	1.02%
+        Number of reads mapped to too many loci |	1006559
+             % of reads mapped to too many loci |	0.51%
+                                  UNMAPPED READS:
+  Number of reads unmapped: too many mismatches |	0
+       % of reads unmapped: too many mismatches |	0.00%
+            Number of reads unmapped: too short |	26036620
+                 % of reads unmapped: too short |	13.29%
+                Number of reads unmapped: other |	30506
+                     % of reads unmapped: other |	0.02%
+                                  CHIMERIC READS:
+                       Number of chimeric reads |	0
+                            % of chimeric reads |	0.00%
+```
 
 
 </details>
 </p>
 
-<details><summary> 04. BRAKER3 </summary>
+<details><summary> 04. BRAKER </summary>
 <p>
 
-text
+Isaac Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/04_BRAKER`
+
+Input files for BRAKER3:
+```
+cp /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/03_STAR/dd_as111-rnaAligned.sortedByCoord.out.bam .
+cp /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/03_STAR/dd_as111_100x_final_nu_final_mt_combined.fasta.masked .
+```
+
+Now moving over to Sphinx:
+
+Sphinx Directory: ``
+
+1. Download the [orthoDB](https://bioinf.uni-greifswald.de/bioinf/partitioned_odb11/) protein database for fungi.
+```
+wget https://bioinf.uni-greifswald.de/bioinf/partitioned_odb11/Fungi.fa.gz
+
+#gunzip
+gunzip Fungi.fa.gz
+```
 
 </details>
 </p>
