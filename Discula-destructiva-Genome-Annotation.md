@@ -443,6 +443,7 @@ sbatch 02_STAR_RNAseq_mapping.qsh
 <p>
 
 Isaac Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/04_BRAKER`
+* BRAKER3 will be performing gene prediction or structural annotation with the masked genome and bam file that was generated from STAR.
 
 Input files for BRAKER3:
 ```
