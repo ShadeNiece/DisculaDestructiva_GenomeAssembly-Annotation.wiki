@@ -450,6 +450,7 @@ Input files for BRAKER3:
 cp /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/03_STAR/dd_as111-rnaAligned.sortedByCoord.out.bam .
 cp /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/03_STAR/dd_as111_100x_final_nu_final_mt_combined.fasta.masked .
 ```
+* I renamed the mitochondrial scaffold in `dd_as111_100x_final_nu_final_mt_combined.fasta.masked` to just say "scaffold_mt" because I eventually came to find out that GeneMark-ETP will throw an error that it can't find "scaffold_mt" using the old mitochondrial scaffold naming convention (initially just let as what OATK listed it as).
 
 Now moving over to Sphinx:
 
@@ -486,20 +487,22 @@ nano run_braker.sh
 ```
 ```
 singularity exec -B $PWD /sphinx_local/images/braker3_latest.sif braker.pl \
---genome=dd_as111_100x_final_nu_final_mt_combined.fasta.masked \
---bam=dd_as111-rnaAligned.sortedByCoord.out.bam \
---prot_seq=Fungi.fa \
---workingdir=/pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/04_BRAKER \
---threads 10 \
---useexisting \
---gff3 \
---AUGUSTUS_CONFIG_PATH $AUGUSTUS_CONFIG_PATH \
---species=Ddestructiva
+        --genome=dd_as111_100x_final_nu_final_mt_combined.fasta.masked \
+        --bam=dd_as111-rnaAligned.sortedByCoord.out.bam \
+        --prot_seq=Fungi.fa \
+        --workingdir=/pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/04_BR$
+        --threads 20 \
+        --fungus \
+        --useexisting \
+        --gff3 \
+        --AUGUSTUS_CONFIG_PATH $AUGUSTUS_CONFIG_PATH \
+        --species=Ddestructiva
 ```
 ```
 screen -S braker
-bash run_braker.sh
+cpulimit -l 2000 -i bash run_braker.sh
 ```
+* I'm using `cpulimit` because BRAKER uses way more CPU than you specify. I installed cpulimit on pickett_shared, so you can copy the executable command to your personal bin file by doing: `cp /pickett_shared/software/cpulimit/src/cpulimit /home/user/bin`
 
 5. Check the stats on gff3 file
 ```
