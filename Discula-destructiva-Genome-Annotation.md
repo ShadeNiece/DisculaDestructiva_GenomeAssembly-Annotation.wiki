@@ -439,7 +439,7 @@ sbatch 02_STAR_RNAseq_mapping.qsh
 </details>
 </p>
 
-<details><summary> 04. BRAKER </summary>
+<details><summary> 04. BRAKER3 (v3.0.8) </summary>
 <p>
 
 Isaac Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/04_BRAKER`
