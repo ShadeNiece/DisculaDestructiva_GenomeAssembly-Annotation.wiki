@@ -523,10 +523,57 @@ Run BUSCO on the protein fasta file:
 </details>
 </p>
 
-<details><summary> 05. EnTAP </summary>
+<details><summary> 05. EnTAP (v1.0.0) </summary>
 <p>
 
-text
+* Sphinx Directory: ``
+* EnTAP will perform functional annotation of the protein fasta we made using BRAKER3
+
+2. Copy the `braker.aa` file to the working directory
+```
+
+```
+
+3. Rename `braker.aa` to `Ddestructiva_AS111_protein.fasta
+```
+
+```
+
+4. Load required dependencies
+```
+spack load diamond@2.0.4%gcc@8.4.1
+spack load rsem
+spack load interproscan
+spack load transdecoder
+```
+
+5. Run EnTAP
+```
+nano run_entap.sh
+```
+```
+/sphinx_local/software/EnTAP-1.0.0/bin/EnTAP \
+--runP \
+-i Ccanadensis_protein_hap1.fasta \
+--ini /sphinx_local/software/EnTAP-1.0.0/entap_config_Oct2023.ini \
+-d /sphinx_local/software/EnTAP-1.0.0/bin/uniprot_sprot.dmnd \
+-t 5
+```
+```
+screen -S run_entap
+bash run_entap.sh
+```
+
+6. Calculate the number of genes that were annotated using EnTAP
+```
+grep '>' annotated_without_contam.faa | wc -l
+```
+```
+
+```
+
+Percentage of genes retained from structural annotation to functional annotation:
+#####(21716 / 24626)*100=88.18%
 
 </details>
 </p>
