@@ -291,7 +291,7 @@ tar -xzf 2.7.11b.tar.gz
 2. Link all the RNAseq reads for AS111 to the working directory and cat them all into R1 & R2
 ```
 cd /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/03_STAR/AS111_RNAseq_reads
-ln -s ../../RNAseq_reads/*AS111*.fastq.gz .
+ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/01_read_renaming/*AS111*.fastq.gz .
 ```
 
 Now merge all the R1 files together and do the same for the R2 files.
@@ -300,7 +300,13 @@ cat *R1.fastq.gz > AS111_merged_R1.fastq.gz
 cat *R2.fastq.gz > AS111_merged_R2.fastq.gz
 ```
 
+Now remove the symlinked fastq filed since they're no longer needed
+```
+rm *_combined_*
+```
+
 3. Index soft masked genome
+
 First, make a directory to hold the indexed genome
 ```
 cd /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/03_STAR
