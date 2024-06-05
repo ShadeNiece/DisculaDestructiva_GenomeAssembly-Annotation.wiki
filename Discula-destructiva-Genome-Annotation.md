@@ -489,7 +489,7 @@ singularity exec -B $PWD /sphinx_local/images/braker3_latest.sif braker.pl \
 --bam=dd_as111-rnaAligned.sortedByCoord.out.bam \
 --prot_seq=Fungi.fa \
 --workingdir=/pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/04_BRAKER \
---threads 20 \
+--threads 10 \
 --useexisting \
 --gff3 \
 --AUGUSTUS_CONFIG_PATH $AUGUSTUS_CONFIG_PATH \
