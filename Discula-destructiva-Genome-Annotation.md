@@ -452,7 +452,7 @@ cp /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/03_STAR/dd_as
 
 Now moving over to Sphinx:
 
-Sphinx Directory: ``
+Sphinx Directory: `/pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/04_BRAKER`
 
 1. Download the [orthoDB](https://bioinf.uni-greifswald.de/bioinf/partitioned_odb11/) protein database for fungi.
 ```
@@ -460,6 +460,64 @@ wget https://bioinf.uni-greifswald.de/bioinf/partitioned_odb11/Fungi.fa.gz
 
 #gunzip
 gunzip Fungi.fa.gz
+```
+
+2. Set the path for BRAKER and AUGUSTUS config files
+```
+export BRAKER_SIF=/sphinx_local/images/braker3_latest.sif
+export AUGUSTUS_CONFIG_PATH=~/miniconda3/envs/busco/config
+echo $AUGUSTUS_CONFIG_PATH
+```
+
+3. Set path for AUGUSTUS config file in singularity interactive shell
+```
+singularity shell -B $PWD $BRAKER_SIF
+export AUGUSTUS_CONFIG_PATH=~/miniconda3/envs/busco/config
+echo $AUGUSTUS_CONFIG_PATH
+
+#Exit the interactive shell
+Ctrl + D
+```
+
+4. Run BRAKER3
+```
+nano run_braker.sh
+```
+```
+singularity exec -B $PWD /sphinx_local/images/braker3_latest.sif braker.pl \
+--genome=dd_as111_100x_final_nu_final_mt_combined.fasta.masked \
+--bam=dd_as111-rnaAligned.sortedByCoord.out.bam \
+--prot_seq=Fungi.fa \
+--workingdir=/pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/04_BRAKER \
+--threads 20 \
+--useexisting \
+--gff3 \
+--AUGUSTUS_CONFIG_PATH $AUGUSTUS_CONFIG_PATH \
+--species=Ddestructiva
+```
+```
+screen -S braker
+bash run_braker.sh
+```
+
+5. Check the stats on gff3 file
+```
+cat braker.gff3 | awk '{a[$3]++}END{for(k in a){print k,a[k]}}'
+```
+```
+
+```
+
+6. Run BUSCO on the protein fasta file.
+
+The protein.fa file is located here:
+```
+
+```
+
+Run BUSCO on the protein fasta file:
+```
+
 ```
 
 </details>
