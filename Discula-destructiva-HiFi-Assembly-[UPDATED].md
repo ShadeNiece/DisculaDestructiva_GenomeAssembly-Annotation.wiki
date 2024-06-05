@@ -14,7 +14,7 @@ git clone https://github.com/chhylp123/hifiasm
 cd hifiasm && make
 ```
 
-## Running Genome Assembly Pipeline
+## Pipeline
 <details><summary> 01. PBTK (PacBio Toolkit): bam2fastq </summary>
 <p>
 
