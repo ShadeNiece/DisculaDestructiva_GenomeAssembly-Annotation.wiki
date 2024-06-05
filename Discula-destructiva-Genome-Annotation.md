@@ -278,8 +278,6 @@ The query was compared to classified sequences in "discula_totalRepeatLib.fa"
 <p>
 
 Directory: /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/03_STAR
-* This steps simultaneously serves as a step for my RNAseq/DGE study. The GitHub for that can be found [here](https://github.com/ShadeNiece/DisculaDestructiva_RNAseq_TranscriptomeAssembly/wiki).
-
 1. Download STAR
 ```
 cd /lustre/isaac/proj/UTK0032/sniece/software
@@ -290,41 +288,16 @@ tar -xzf 2.7.11b.tar.gz
 ```
 * Path to STAR executable: `/lustre/isaac/proj/UTK0032/sniece/software/STAR/STAR-2.7.11b/bin/Linux_x86_64_static/STAR`
 
-2. Link all the RNAseq reads to the working directory and cat them all into R1 & R2
+2. Link all the RNAseq reads for AS111 to the working directory and cat them all into R1 & R2
 ```
-cd /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/03_STAR/RNAseq_reads
-ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/raw_data/* .
+cd /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/03_STAR/AS111_RNAseq_reads
+ln -s ../../RNAseq_reads/*AS111*.fastq.gz .
 ```
-```
-nano merge_reads.qsh
-```
-```
-#!/bin/bash
-#SBATCH --job-name=merge_rnaseq_reads
-#SBATCH --nodes=1
-#SBATCH --ntasks=50
-#SBATCH --mem=50G
-#SBATCH -A ACF-UTK0032
-#SBATCH --partition=campus-bigmem
-#SBATCH --qos=campus-bigmem
-#SBATCH --time=24:00:00
-#SBATCH --mail-type=BEGIN,END,FAIL
-#SBATCH --mail-user=lwy647@vols.utk.edu
 
-# Create arrays of R1 and R2 files
-r1_files=(*_R1_*.fastq.gz)
-r2_files=(*_R2_*.fastq.gz)
-
-# Merge R1 files
-cat "${r1_files[@]}" > merged_R1.fastq.gz
-
-# Merge R2 files
-cat "${r2_files[@]}" > merged_R2.fastq.gz
-
-echo "Files merged successfully"
+Now merge all the R1 files together and do the same for the R2 files.
 ```
-```
-sbatch merge_reads.qsh
+cat *R1.fastq.gz > AS111_merged_R1.fastq.gz
+cat *R2.fastq.gz > AS111_merged_R2.fastq.gz
 ```
 
 3. Index soft masked genome
@@ -379,7 +352,7 @@ nano 02_STAR_RNAseq_mapping.qsh
 #SBATCH --job-name=run_star
 #SBATCH --nodes=1
 #SBATCH --ntasks=40
-#SBATCH --mem=100G
+#SBATCH --mem=150G
 #SBATCH -A ACF-UTK0032
 #SBATCH --partition=campus-bigmem
 #SBATCH --qos=campus-bigmem
@@ -389,7 +362,7 @@ nano 02_STAR_RNAseq_mapping.qsh
 
 /lustre/isaac/proj/UTK0032/sniece/software/STAR/STAR-2.7.11b/bin/Linux_x86_64_static/STAR \
         --genomeDir dd_genome_index \
-        --readFilesIn ./RNAseq_reads/merged_R1.fastq.gz ./RNAseq_reads/merged_R2.fastq.gz \
+        --readFilesIn ./AS111_RNAseq_reads/AS111_merged_R1.fastq.gz ./AS111_RNAseq_reads/AS111_merged_R2.fastq.gz \
         --readFilesCommand zcat \
         --outFileNamePrefix dd_as111-rna \
         --outSAMtype BAM SortedByCoordinate \
@@ -401,9 +374,11 @@ nano 02_STAR_RNAseq_mapping.qsh
 
 I had to increase the maximum number of open file descriptors. STAR required a higher limit than the current setting.
 ```
-# Check the current limit
+## Check the current limit
 ulimit -n
-# Change limit
+# 1024
+
+## Change limit
 ulimit -n 4096
 ```
 ```
