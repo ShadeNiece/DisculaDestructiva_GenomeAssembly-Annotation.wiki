@@ -2,6 +2,8 @@
 * Annotation will be ran using the genome assembly that has the mitochondrial contig added to the end of the nuclear assembly:
 `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/13_final_assembly_stats_postgapclosing/dd_as111_100x_final_nu_final_mt_combined.fasta`
 
+## Pipeline
+
 <details><summary> 01. RepeatModeler (version 2.0.5)</summary>
 <p>
 
