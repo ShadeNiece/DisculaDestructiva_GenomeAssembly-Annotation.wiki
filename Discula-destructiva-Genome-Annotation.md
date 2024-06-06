@@ -456,6 +456,11 @@ Now moving over to Sphinx:
 
 Sphinx Directory: `/pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/04_BRAKER`
 
+```
+chmod 775 dd_as111-rnaAligned.sortedByCoord.out.bam
+chmod 775 dd_as111_100x_final_nu_final_mt_combined.fasta.masked
+```
+
 1. Download the [orthoDB](https://bioinf.uni-greifswald.de/bioinf/partitioned_odb11/) protein database for fungi.
 ```
 wget https://bioinf.uni-greifswald.de/bioinf/partitioned_odb11/Fungi.fa.gz
@@ -486,17 +491,18 @@ Ctrl + D
 nano run_braker.sh
 ```
 ```
-singularity exec -B $PWD /sphinx_local/images/braker3_latest.sif braker.pl \
-        --genome=dd_as111_100x_final_nu_final_mt_combined.fasta.masked \
+mkdir braker_outputs
+
+singularity exec -B $PWD /sphinx_local/images/braker3_latest.sif braker.pl --genome=dd_as111_100x_final_nu_final_mt_combined.fasta.masked \
         --bam=dd_as111-rnaAligned.sortedByCoord.out.bam \
         --prot_seq=Fungi.fa \
-        --workingdir=/pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/04_BR$
+        --workingdir=braker_outputs \
         --threads 20 \
         --fungus \
         --useexisting \
         --gff3 \
         --AUGUSTUS_CONFIG_PATH $AUGUSTUS_CONFIG_PATH \
-        --species=Ddestructiva
+        --species=Discula_destructiva
 ```
 ```
 screen -S braker
