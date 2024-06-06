@@ -434,7 +434,52 @@ sbatch 02_STAR_RNAseq_mapping.qsh
                        Number of chimeric reads |	0
                             % of chimeric reads |	0.00%
 ```
+All of the above commands and outputs for STAR were placed into a directory named `AS111_star_outputs` at `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/03_STAR`. I eventually found out in BRAKER3 that I didn't have enough RNAseq data with just the RNAseq reads from the AS111 isolate, so I decided to concatenate all R1 reads from every isolate/treatment and did the same for R2 in order to have enough RNAseq data for BRAKER3.
 
+5. Re-run STAR with all RNAseq data
+```
+nano 02_STAR_RNAseq_mapping.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=run_star
+#SBATCH --nodes=1
+#SBATCH --ntasks=40
+#SBATCH --mem=150G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus-bigmem
+#SBATCH --qos=campus-bigmem
+#SBATCH --time=24:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+/lustre/isaac/proj/UTK0032/sniece/software/STAR/STAR-2.7.11b/bin/Linux_x86_64_static/STAR \
+        --genomeDir dd_genome_index \
+        --readFilesIn /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/03_STAR/all_isolates_RNAseq_reads/all_isoaltes_all_treatments_merged_R1.fastq.gz /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/03_STAR/all_isolates_RNAseq_reads/all_isoaltes_all_treatments_merged_R2.fastq.gz \
+        --readFilesCommand zcat \
+        --outFileNamePrefix dd_as111-rna \
+        --outSAMtype BAM SortedByCoordinate \
+        --outSAMstrandField intronMotif \
+        --limitBAMsortRAM 107374182400 \
+        --runThreadN 40 \
+>& star_dd_as111.out
+```
+
+I had to increase the maximum number of open file descriptors. STAR required a higher limit than the current setting.
+```
+## Check the current limit
+ulimit -n
+# 1024
+
+## Change limit
+ulimit -n 4096
+```
+```
+sbatch 02_STAR_RNAseq_mapping.qsh
+```
+
+* Upon successful completion, STAR will generate a file named `<prefix>-rnaLog.final.out` with stats about mapping.
+* Here is my `dd_as111-rnaLog.final.out`:
 
 </details>
 </p>
@@ -494,6 +539,8 @@ nano run_braker.sh
 mkdir braker_outputs
 
 singularity exec -B $PWD /sphinx_local/images/braker3_latest.sif braker.pl --genome=dd_as111_100x_final_nu_final_mt_combined.fasta.masked \
+        --rnaseq_sets_ids=1OAK_all_isolates_merged_R1.fastq.gz,1OAK_all_isolates_merged_R2.fastq.gz,1PDA_all_isolates_merged_R1.fastq.gz,1PDA_all_isolates_merged_R2.fastq.gz,2OAK_all_isolates_merged_R1.fastq.gz,2OAK_all_isolates_merged_R2.fastq.gz,2PDA_all_isolates_merged_R1.fastq.gz,2PDA_all_isolates_merged_R2.fastq.gz,3OAK_all_isolates_merged_R1.fastq.gz,3OAK_all_isolates_merged_R2.fastq.gz,3PDA_all_isolates_merged_R1.fastq.gz,3PDA_all_isolates_merged_R2.fastq.gz \
+        --rnaseq_sets_dirs=/pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/04_BRAKER/RNAseq_merged_reads \
         --bam=dd_as111-rnaAligned.sortedByCoord.out.bam \
         --prot_seq=Fungi.fa \
         --workingdir=braker_outputs \
@@ -505,7 +552,6 @@ singularity exec -B $PWD /sphinx_local/images/braker3_latest.sif braker.pl --gen
         --species=Discula_destructiva
 ```
 ```
-screen -S braker
 cpulimit -l 2000 -i bash run_braker.sh
 ```
 * I'm using `cpulimit` because BRAKER uses way more CPU than you specify. I installed cpulimit on pickett_shared, so you can copy the executable command to your personal bin file by doing: `cp /pickett_shared/software/cpulimit/src/cpulimit /home/user/bin`
