@@ -480,6 +480,45 @@ sbatch 02_STAR_RNAseq_mapping.qsh
 
 * Upon successful completion, STAR will generate a file named `<prefix>-rnaLog.final.out` with stats about mapping.
 * Here is my `dd_as111-rnaLog.final.out`:
+```
+                                 Started job on |	Jun 06 17:41:53
+                             Started mapping on |	Jun 06 17:41:54
+                                    Finished on |	Jun 07 10:02:50
+       Mapping speed, Million of reads per hour |	36.67
+
+                          Number of input reads |	599453980
+                      Average input read length |	302
+                                    UNIQUE READS:
+                   Uniquely mapped reads number |	311262036
+                        Uniquely mapped reads % |	51.92%
+                          Average mapped length |	296.45
+                       Number of splices: Total |	132226573
+            Number of splices: Annotated (sjdb) |	0
+                       Number of splices: GT/AG |	123994077
+                       Number of splices: GC/AG |	7580649
+                       Number of splices: AT/AC |	62631
+               Number of splices: Non-canonical |	589216
+                      Mismatch rate per base, % |	0.37%
+                         Deletion rate per base |	0.01%
+                        Deletion average length |	1.81
+                        Insertion rate per base |	0.01%
+                       Insertion average length |	1.68
+                             MULTI-MAPPING READS:
+        Number of reads mapped to multiple loci |	22043572
+             % of reads mapped to multiple loci |	3.68%
+        Number of reads mapped to too many loci |	18994290
+             % of reads mapped to too many loci |	3.17%
+                                  UNMAPPED READS:
+  Number of reads unmapped: too many mismatches |	0
+       % of reads unmapped: too many mismatches |	0.00%
+            Number of reads unmapped: too short |	246789245
+                 % of reads unmapped: too short |	41.17%
+                Number of reads unmapped: other |	364837
+                     % of reads unmapped: other |	0.06%
+                                  CHIMERIC READS:
+                       Number of chimeric reads |	0
+                            % of chimeric reads |	0.00%
+```
 
 </details>
 </p>
@@ -539,8 +578,6 @@ nano run_braker.sh
 mkdir braker_outputs
 
 singularity exec -B $PWD /sphinx_local/images/braker3_latest.sif braker.pl --genome=dd_as111_100x_final_nu_final_mt_combined.fasta.masked \
-        --rnaseq_sets_ids=1OAK_all_isolates_merged_R1.fastq.gz,1OAK_all_isolates_merged_R2.fastq.gz,1PDA_all_isolates_merged_R1.fastq.gz,1PDA_all_isolates_merged_R2.fastq.gz,2OAK_all_isolates_merged_R1.fastq.gz,2OAK_all_isolates_merged_R2.fastq.gz,2PDA_all_isolates_merged_R1.fastq.gz,2PDA_all_isolates_merged_R2.fastq.gz,3OAK_all_isolates_merged_R1.fastq.gz,3OAK_all_isolates_merged_R2.fastq.gz,3PDA_all_isolates_merged_R1.fastq.gz,3PDA_all_isolates_merged_R2.fastq.gz \
-        --rnaseq_sets_dirs=/pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/04_BRAKER/RNAseq_merged_reads \
         --bam=dd_as111-rnaAligned.sortedByCoord.out.bam \
         --prot_seq=Fungi.fa \
         --workingdir=braker_outputs \
@@ -555,26 +592,71 @@ singularity exec -B $PWD /sphinx_local/images/braker3_latest.sif braker.pl --gen
 cpulimit -l 2000 -i bash run_braker.sh
 ```
 * I'm using `cpulimit` because BRAKER uses way more CPU than you specify. I installed cpulimit on pickett_shared, so you can copy the executable command to your personal bin file by doing: `cp /pickett_shared/software/cpulimit/src/cpulimit /home/user/bin`
+* BRAKER3 (for me with a 44Gb .bam file and 46Mb soft masked genome) took ~3 hrs to complete.
+* The main files will be `braker.gff3`, `braker.aa`, and `braker.codingseq`.
+
+Rename the output files to be slightly more descriptive:
+```
+mv braker.aa dd_aa-proteins.fasta
+mv braker.codingseq dd_genes.fasta
+mv braker.gff3 dd.gff3
+```
 
 5. Check the stats on gff3 file
 ```
-cat braker.gff3 | awk '{a[$3]++}END{for(k in a){print k,a[k]}}'
+cat dd.gff3 | awk '{a[$3]++}END{for(k in a){print k,a[k]}}'
 ```
 ```
-
-```
-
-6. Run BUSCO on the protein fasta file.
-
-The protein.fa file is located here:
-```
-
-```
-
-Run BUSCO on the protein fasta file:
+mRNA 11480
+exon 29610
+CDS 29610
+intron 18130
+gene 10373
+start_codon 11473
+stop_codon 11473
 ```
 
+6. Run BUSCO on the protein fasta file with the ascomycota and sordariomycetes databases.
+
+The protein file is located here:
 ```
+/pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/04_BRAKER/braker_outputs/dd_aa-proteins.fasta
+```
+
+Run BUSCO on the protein fasta file for the ascomycota database:
+```
+cd /pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/04_BRAKER/braker_outputs
+singularity exec -B $PWD /sphinx_local/images/ezlabgva-busco-v5.6.1_cv1.img busco -i dd_aa-proteins.fasta -m proteins -l ascomycota -c 10 -o busco_ascomycota_results
+```
+---------------------------------------------------
+    |Results from dataset ascomycota_odb10             |
+    ---------------------------------------------------
+    |C:97.4%[S:89.4%,D:8.0%],F:0.4%,M:2.2%,n:1706      |
+    |1663    Complete BUSCOs (C)                       |
+    |1526    Complete and single-copy BUSCOs (S)       |
+    |137    Complete and duplicated BUSCOs (D)         |
+    |7    Fragmented BUSCOs (F)                        |
+    |36    Missing BUSCOs (M)                          |
+    |1706    Total BUSCO groups searched               |
+    ---------------------------------------------------
+
+Run BUSCO on the protein fasta file for the sordariomycetes database:
+```
+cd /pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/04_BRAKER/braker_outputs
+singularity exec -B $PWD /sphinx_local/images/ezlabgva-busco-v5.6.1_cv1.img busco -i dd_aa-proteins.fasta -m proteins -l sordariomycetes -c 10 -o busco_sordariomycetes_results
+```
+    ---------------------------------------------------
+    |Results from dataset sordariomycetes_odb10        |
+    ---------------------------------------------------
+    |C:95.5%[S:85.6%,D:9.9%],F:0.4%,M:4.1%,n:3817      |
+    |3647    Complete BUSCOs (C)                       |
+    |3268    Complete and single-copy BUSCOs (S)       |
+    |379    Complete and duplicated BUSCOs (D)         |
+    |16    Fragmented BUSCOs (F)                       |
+    |154    Missing BUSCOs (M)                         |
+    |3817    Total BUSCO groups searched               |
+    ---------------------------------------------------
+
 
 </details>
 </p>
@@ -582,20 +664,15 @@ Run BUSCO on the protein fasta file:
 <details><summary> 05. EnTAP (v1.0.0) </summary>
 <p>
 
-* Sphinx Directory: ``
+* Sphinx Directory: `/pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/05_EnTAP`
 * EnTAP will perform functional annotation of the protein fasta we made using BRAKER3
 
-2. Copy the `braker.aa` file to the working directory
+2. Copy the protein fasta file to the working directory
+```
+cp ../04_BRAKER/braker_outputs/dd_aa-proteins.fasta .
 ```
 
-```
-
-3. Rename `braker.aa` to `Ddestructiva_AS111_protein.fasta
-```
-
-```
-
-4. Load required dependencies
+3. Load required dependencies
 ```
 spack load diamond@2.0.4%gcc@8.4.1
 spack load rsem
@@ -610,26 +687,27 @@ nano run_entap.sh
 ```
 /sphinx_local/software/EnTAP-1.0.0/bin/EnTAP \
 --runP \
--i Ccanadensis_protein_hap1.fasta \
+-i dd_aa-proteins.fasta \
 --ini /sphinx_local/software/EnTAP-1.0.0/entap_config_Oct2023.ini \
 -d /sphinx_local/software/EnTAP-1.0.0/bin/uniprot_sprot.dmnd \
--t 5
+-t 10
 ```
 ```
-screen -S run_entap
 bash run_entap.sh
 ```
+
+EnTAP will produce a number of final files in `final_results` 
 
 6. Calculate the number of genes that were annotated using EnTAP
 ```
 grep '>' annotated_without_contam.faa | wc -l
 ```
-```
+* Results: 10505
+* Genes originally annotated using BRAKER3: 10373
 
-```
+7. Calculate percentage of genes retained from structural annotation (BRAKER3) to functional annotation (EnTAP):
 
-Percentage of genes retained from structural annotation to functional annotation:
-#####(21716 / 24626)*100=88.18%
+(BRAKER3 gene count) / (EnTAP gene count) *100 => (10373 / 10505) *100 = 98.74%
 
 </details>
 </p>
