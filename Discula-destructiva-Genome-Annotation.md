@@ -697,6 +697,11 @@ bash run_entap.sh
 ```
 
 EnTAP will produce a number of final files in `final_results` 
+* `annotated_without_contam.faa`: FASTA-formatted amino acid / protein file
+
+* `annotated_without_contam_gene_ontology_terms.tsv`: Tab-deliminated file that can be used for Gene Enrichment. Columns are as follows: Sequence ID, Gene Ontology Term ID, Gene Ontology Term, Gene Ontology Category, and Effective Length.
+
+* `annotated_without_contam.tsv`
 
 6. Calculate the number of genes that were annotated using EnTAP
 ```
@@ -708,6 +713,35 @@ grep '>' annotated_without_contam.faa | wc -l
 7. Calculate percentage of genes retained from structural annotation (BRAKER3) to functional annotation (EnTAP):
 
 (BRAKER3 gene count) / (EnTAP gene count) *100 => (10373 / 10505) *100 = 98.74%
+
+Some more important stats:
+```
+nano log_file_2024Y6M7D-16h38m4s.txt
+```
+```
+------------------------------------------------------
+Final Annotation Statistics
+------------------------------------------------------
+Total Input Sequences: 11480
+Similarity Search
+	Total unique sequences with an alignment: 6836 (59.55% of total input sequences)
+		Total alignments flagged as a contaminant: 0 (0.00% of total unique alignments)
+		Total alignments NOT flagged as a contaminant: 6836 (100.00% of total unique alignments)
+	Total unique sequences without an alignment: 4644 (40.45% of total input sequences)
+Gene Families
+	Total unique sequences with family assignment: 10504 (91.50% of total input sequences)
+	Total unique sequences without family assignment: 976 (8.50% of total input sequences)
+	Total unique sequences with at least one GO term: 8330 (72.56% of total input sequences)
+	Total unique sequences with at least one pathway (KEGG) assignment: 2725 (23.74% of total input sequences)
+Totals
+	Total retained sequences (after filtering and/or frame selection): 11480
+	Total unique sequences annotated (similarity search alignments only): 1 (0.01% of total retained)
+	Total unique sequences annotated (gene family assignment only): 3669 (31.96% of total retained)
+	Total unique sequences annotated (gene family and/or similarity search): 10505 (91.51% of total retained)
+		Total alignments flagged as a contaminant (gene family and/or similarity search): 0 (0.00% of total unique alignments)
+		Total alignments NOT flagged as a contaminant (gene family and/or similarity search): 6836 (100.00% of total unique alignments)
+	Total unique sequences unannotated (gene family and/or similarity search): 975 (8.49% of total retained)
+```
 
 </details>
 </p>
