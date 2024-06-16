@@ -664,6 +664,7 @@ singularity exec -B $PWD /sphinx_local/images/ezlabgva-busco-v5.6.1_cv1.img busc
 <details><summary> 05. EnTAP (v1.0.0) </summary>
 <p>
 
+* Documentation: [https://github.com/harta55/EnTAP](https://github.com/harta55/EnTAP)
 * Sphinx Directory: `/pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/05_EnTAP`
 * EnTAP will perform functional annotation of the protein fasta we made using BRAKER3
 
