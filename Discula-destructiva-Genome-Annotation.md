@@ -720,6 +720,18 @@ nano log_file_2024Y6M7D-16h38m4s.txt
 ```
 ```
 ------------------------------------------------------
+Transcriptome Statistics
+------------------------------------------------------
+Protein sequences found
+Total sequences: 11480
+Total length of transcriptome(bp): 17202825
+Average sequence length(bp): 1498.00
+n50: 1770
+n90: 852
+Longest sequence(bp): 14823 (g1868.t1)
+Shortest sequence(bp): 42 (g2578.t1)
+
+------------------------------------------------------
 Final Annotation Statistics
 ------------------------------------------------------
 Total Input Sequences: 11480
