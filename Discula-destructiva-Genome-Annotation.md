@@ -756,5 +756,13 @@ Totals
 	Total unique sequences unannotated (gene family and/or similarity search): 975 (8.49% of total retained)
 ```
 
+Some other important files/paths:
+* final report from EnTAP: `/pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/05_EnTAP/entap_outfiles/final_results/entap_results.tsv`
+* final transcriptome assembly: `/pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/05_EnTAP/entap_outfiles/transcriptomes/dd_aa-proteins_final.fasta`
+* annotated sequences tsv file that were not flagged as a contaminant: `/pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/05_EnTAP/entap_outfiles/final_results/annotated_without_contam.tsv`
+* annotated sequences fasta file that were not flagged as a contaminant: `/pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/05_EnTAP/entap_outfiles/final_results/annotated_without_contam.faa`
+* annotated sequences tsv file that were not flagged as a contaminantant and can be used for Gene Enrichment: `/pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/05_EnTAP/entap_outfiles/final_results/annotated_without_contam_gene_ontology_terms.tsv`
+* various gene ontology figures produced from EggNOG: `/pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/05_EnTAP/entap_outfiles/ontology/EggNOG_DMND/figures`
+
 </details>
 </p>
