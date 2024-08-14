@@ -2295,7 +2295,7 @@ Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/
 
 
 1. Copy the `_final.out_JBAT.assembly` and `_final.out_JBAT.hic` files (from both haplotypes if applicable) to your local computer and manually correct in Juicebox. 
-* The Jukebox desktop application can be downloaded [here](https://github.com/aidenlab/Juicebox/wiki/Download)
+* The Juicebox desktop application can be downloaded [here](https://github.com/aidenlab/Juicebox/wiki/Download)
 
 2. After finishing manual corrections, export the assembly and secure copy it back to the server. You will also need to link the unscaffolded assemblies and leftover AGPs from the yahs directory.
 ```
