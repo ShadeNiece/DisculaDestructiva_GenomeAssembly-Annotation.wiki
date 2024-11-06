@@ -766,3 +766,58 @@ Some other important files/paths:
 
 </details>
 </p>
+
+<details><summary> 06. EffectorP (version 3.0)</summary>
+<p>
+
+* Working Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/06_effectorP/EffectorP-3.0`
+
+1. Install EffectorP
+```
+mkdir 06_effectorP
+cd 06_effectorP
+
+git clone https://github.com/JanaSperschneider/EffectorP-3.0.git
+cd EffectorP-3.0
+unzip weka-3-8-4.zip
+```
+
+2. Secure copy your protein fasta file Sphinx from genome annotation for EffectorP to use as input
+```
+scp 'lwy647@sphinx.ag.utk.edu:/pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/04_BRAKER/braker_outputs/dd_aa-proteins.fasta' .
+```
+
+3. Run EffectorP (I think there were some miscommunication between SLURM and finding the java file for one of the dependencies, so I just bash ran the script since it isn't computationally intensive and takes very little time (finished in 2 minutes).
+```
+python EffectorP.py \
+        -f \
+        -E dd_effectors \
+        -o dd_effectors_output \
+        -i dd_aa-proteins.fasta
+```
+* `-f`: run in "fungal" mode (EffectorP is also used for oomycetes, so that's why I ran in fungal mode)
+* `-E`: name of new fasta file that contains only effectors
+* `-o`: output file name
+* `-i`: input protein fasta to be used
+
+Output:
+```
+EffectorP results were saved to output file: dd_effectors_output
+-----------------
+11480 proteins were provided as input in the following file: dd_aa-proteins.fasta
+-----------------
+Number of predicted effectors: 2763
+Number of predicted cytoplasmic effectors: 2392
+Number of predicted apoplastic effectors: 371
+-----------------
+24.1 percent are predicted effectors.
+20.8 percent are predicted cytoplasmic effectors.
+3.2 percent are predicted apoplastic effectors.
+-----------------
+NOTE: EffectorP was run in fungal mode.
+-----------------
+* `dd_effectors_output` is the tsv file that contains all the information for each individual protein. 
+```
+
+</details>
+</p>
