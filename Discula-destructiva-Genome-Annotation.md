@@ -821,3 +821,27 @@ NOTE: EffectorP was run in fungal mode.
 
 </details>
 </p>
+
+
+<details><summary> 07. CAZyme Detection using dbCAN (version 3.0)</summary>
+<p>
+
+* Working Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/07_CAZyme_dbCAN3`
+* dbCAN documentation: [https://dbcan.readthedocs.io/en/latest/installation.html](https://dbcan.readthedocs.io/en/latest/installation.html)
+
+1. Install dbCAN
+```
+conda create --name dbcan python=3.8
+conda activate dbcan
+conda install dbcan -c conda-forge -c bioconda
+```
+
+2. Run dbCAN
+```
+
+```
+
+</details>
+</p>
+
+
