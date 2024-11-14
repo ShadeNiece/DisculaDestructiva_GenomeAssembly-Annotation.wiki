@@ -816,8 +816,8 @@ Number of predicted apoplastic effectors: 371
 -----------------
 NOTE: EffectorP was run in fungal mode.
 -----------------
-* `dd_effectors_output` is the tsv file that contains all the information for each individual protein. 
 ```
+* `dd_effectors_output` is the tsv file that contains all the information for each individual protein. 
 
 </details>
 </p>
