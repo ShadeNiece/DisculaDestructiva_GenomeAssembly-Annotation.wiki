@@ -1,1 +1,1 @@
-This wiki holds all information pertaining to the genome assembly and genome annotation for Discula destructiva. This wiki also holds the information pertaining to candidate effector, CAZyme (carbohydrate-active enzyme), and mating type locus identification.
+This wiki holds all information pertaining to the genome assembly and genome annotation for Discula destructiva. This wiki also holds the information pertaining to candidate signal peptide, CAZyme (carbohydrate-active enzyme), and effector identification.
