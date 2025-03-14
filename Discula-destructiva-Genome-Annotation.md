@@ -767,15 +767,73 @@ Some other important files/paths:
 </details>
 </p>
 
-<details><summary> 06. EffectorP (version 3.0)</summary>
+<details><summary> 06. GO/KEGG Terms </summary>
 <p>
 
-* Working Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/06_effectorP/EffectorP-3.0`
+* Working directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/06_GO_terms`
+* I wanted to create a spreadsheet for all of the GO terms and KEGG terms that were annotated from EnTAP.
+
+1. Copy over the `annotated_without_contam_gene_ontology_terms.tsv` & `entap_results.tsv` files.
+```
+cp /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/05_EnTAP/entap_outfiles/final_results/annotated_without_contam_gene_ontology_terms.tsv .
+cp /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/05_EnTAP/entap_outfiles/final_results/entap_results.tsv .
+```
+
+2. Create spreadsheets. I used awk and chatgpt to help me pull out all of the gene id's and GO/KEGG terms.
+```
+#GO file creation
+awk 'BEGIN { FS = OFS = "\t" } { for (i = 1; i <= NF; i++) { printf "%s%s", $i, (i % 4 ? OFS : ORS) } }' annotated_without_contam_gene_ontology_terms.tsv > dd-GO.tsv
+
+#KEGG file creation
+awk -F'\t' '{print $1,\t,$32}' entap_results.tsv > dd-KEGG.tsv
+```
+* this produced 2 files:
+```
+dd-GO.tsv
+dd-KEGG.tsv
+```
+
+</details>
+</p>
+
+
+<details><summary> 07. SignalP (v1.0.0) </summary>
+<p>
+
+* Working directory: ``
+
+</details>
+</p>
+
+<details><summary> 08. CAZyme Detection using dbCAN (version 3.0)</summary>
+<p>
+
+* Working Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/08_CAZyme_dbCAN`
+* dbCAN documentation: [https://dbcan.readthedocs.io/en/latest/installation.html](https://dbcan.readthedocs.io/en/latest/installation.html)
+* I ended up running dbCAN3 via the web server because I was having issues running it with conda. You can also annotate CAZymes using your proteome here: [https://bcb.unl.edu/dbCAN2/blast.php](https://bcb.unl.edu/dbCAN2/blast.php)
+
+1. Run dcCAN3 on the web server.
+* You will get an email with the results. Mine are saved as `dbCAN3_output_CAZyme_prediction.xlsx`.
+* They will give you CAZyme subfamily predictions along with how many lines of evidence each of those predicted CAZymes has. Per the author recommendations, predicted CAZymes with at least 2 or 3 tools should considered:
+```
+ Gene ID  |    EC#   |   HMMER   | dbCAN_sub | DIAMOND | Signalp | #ofTools
+--------- | -------- | ------------- | ------- | ----- | ------- | --
+g10011.t1 | 3.2.1.78 | GH5_7(76-362) | GH5_e89 | GH5_7 | Y(1-24) | 3
+
+```
+
+</details>
+</p>
+
+<details><summary> 09. EffectorP (version 3.0)</summary>
+<p>
+
+* Working Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/09_effectorP/EffectorP-3.0`
 
 1. Install EffectorP
 ```
-mkdir 06_effectorP
-cd 06_effectorP
+mkdir 09_effectorP
+cd 09_effectorP
 
 git clone https://github.com/JanaSperschneider/EffectorP-3.0.git
 cd EffectorP-3.0
@@ -821,27 +879,3 @@ NOTE: EffectorP was run in fungal mode.
 
 </details>
 </p>
-
-
-<details><summary> 07. CAZyme Detection using dbCAN (version 3.0)</summary>
-<p>
-
-* Working Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/07_CAZyme_dbCAN3`
-* dbCAN documentation: [https://dbcan.readthedocs.io/en/latest/installation.html](https://dbcan.readthedocs.io/en/latest/installation.html)
-
-1. Install dbCAN
-```
-conda create --name dbcan python=3.8
-conda activate dbcan
-conda install dbcan -c conda-forge -c bioconda
-```
-
-2. Run dbCAN
-```
-
-```
-
-</details>
-</p>
-
-
