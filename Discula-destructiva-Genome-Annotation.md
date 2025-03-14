@@ -797,10 +797,69 @@ dd-KEGG.tsv
 </p>
 
 
-<details><summary> 07. SignalP (v1.0.0) </summary>
+<details><summary> 07. SignalP (v5) </summary>
 <p>
 
-* Working directory: ``
+* Working directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/07_signalp_secretome`
+* SignalP Documentation: [https://services.healthtech.dtu.dk/services/SignalP-5.0/](https://services.healthtech.dtu.dk/services/SignalP-5.0/)
+
+1. Install SignalP.
+* In order to install, you will have to email a download request on their website. I just installed in my software directory: `/lustre/isaac/proj/UTK0032/sniece/software/signalp-5.0b`
+
+2. Run SignalP.
+```
+#!/bin/bash
+#SBATCH --job-name=run_signalp
+#SBATCH --nodes=1
+#SBATCH --ntasks=30
+#SBATCH --mem=100G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=short
+#SBATCH --qos=short
+#SBATCH --time=03:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+#Link executable here because pathing directly to it doesn't work...
+ln -s /lustre/isaac/proj/UTK0032/sniece/software/signalp-5.0b/bin/signalp .
+
+# Run signalp
+./signalp \
+	-fasta dd_aa-proteins.fasta \
+        -format long \
+        -gff3 \
+        -mature \
+        -org euk \
+        -plot png \
+        -prefix dd_signalp
+
+
+#  -batch int
+#       Number of sequences that the tool will run simultaneously. Decrease or increase size depending on your system memory. (default 10000)
+#  -fasta string
+#       Input file in fasta format.
+#  -format string
+#       Output format. 'long' for generating the predictions with plots, 'short' for the predictions without plots. (default "short")
+#  -gff3
+#       Make gff3 file of processed sequences.
+#  -mature
+#       Make fasta file with mature sequence. (this will contain only those proteins that are part of the secretome)
+#  -org string
+#       Organism. Archaea: 'arch', Gram-positive: 'gram+', Gram-negative: 'gram-' or Eukarya: 'euk' (default "euk")
+#  -plot string
+#       Plots output format. When long output selected, choose between 'png', 'eps' or 'none' to get just a tabular file. (default "png")
+#  -prefix string
+#       Output files prefix. (default "Input file prefix")
+#  -stdout
+#       Write the prediction summary to the STDOUT.
+#  -tmp string
+#       Specify temporary file directory. (default "System default tmpdir")
+#  -verbose
+#       Verbose output. Specify '-verbose=false' to avoid printing. (default true)
+#  -version
+#       Prints version.
+```
+* This will produce a few files with your predicted secretome and a spreadsheet of predicted signal peptides.
 
 </details>
 </p>
