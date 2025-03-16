@@ -1,1 +1,1 @@
-This wiki holds all information pertaining to the genome assembly and genome annotation for Discula destructiva. This wiki also holds the information pertaining to candidate signal peptide, CAZyme (carbohydrate-active enzyme), and effector identification.
+This wiki holds all information pertaining to the T2T genome assembly and genome annotation for Discula destructiva. This wiki also holds the information pertaining to candidate signal peptide, CAZyme (carbohydrate-active enzyme), and effector identification.
