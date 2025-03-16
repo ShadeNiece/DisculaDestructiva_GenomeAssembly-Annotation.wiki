@@ -2634,10 +2634,88 @@ Length          Scaffolds       Contigs         Length          Length          
 </p>
 
 
-<details><summary> 13. Final Assembly Stats (post-gap closing) </summary>
+<details><summary> 13. tidk (0.2.65): telomere identification </summary>
 <p>
 
-Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/13_final_assembly_stats_postgapclosing`
+* Working Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/13_tidk_telomere_identification`
+* Tidk Documentation: [https://github.com/tolkit/telomeric-identifier](https://github.com/tolkit/telomeric-identifier)
+
+1. Copy over genome fasta (post-gap closing) and add `fasta` suffix.
+```
+cp ../12_tgsgapcloser/dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.tgsgapcloser.scaff_seqs .
+mv dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.tgsgapcloser.scaff_seqs dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.tgsgapcloser.scaff_seqs.fasta
+```
+
+2. Run tidk search.
+```
+nano 01_run_tidk.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=tidk
+#SBATCH --nodes=1
+#SBATCH --ntasks=20
+#SBATCH --mem=50G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=short
+#SBATCH --qos=short
+#SBATCH --time=03:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate tidk
+
+tidk search \
+        --string CCCTAA \
+        --output dd_as111_telomere \
+        --dir "$PWD" \
+        dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.tgsgapcloser.scaff_seqs.fasta
+```
+* CCCTAA is the reverse complement of the fungal telomere sequence, TTAGGG. 
+```
+sbatch 01_run_tidk.qsh
+```
+* This will produce a tsv file with counts of occurences of your telomere sequence in windows across the genome.
+
+2. Plot ccurences of your telomere sequence across each chromosome.
+```
+nano 02_plot_telomeres.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=tidk
+#SBATCH --nodes=1
+#SBATCH --ntasks=20
+#SBATCH --mem=50G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=short
+#SBATCH --qos=short
+#SBATCH --time=03:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate tidk
+
+tidk plot \
+        --tsv dd_as111_telomere_telomeric_repeat_windows.tsv \
+        --output dd_as111_telomere_plot
+```
+```
+sbatch 02_plot_telomeres.qsh
+```
+* If all of your telomeres are placed correctly and present at the beginning and ending of each chromosome, you should have something like what I have.
+[dd_as111_telomere_plot.svg.pdf](https://github.com/user-attachments/files/19267621/dd_as111_telomere_plot.svg.pdf)
+
+</details>
+</p>
+
+
+<details><summary> 14. Final Assembly Stats (post-gap closing) </summary>
+<p>
+
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/14_final_assembly_stats_postgapclosing`
 
 1. Link over the final, filtered gap-closed nuclear assembly and the mitochondrial assembly.
 ```
@@ -2677,17 +2755,17 @@ As with the previous assembly stats, they will be listed here: [https://docs.goo
 </p>
 
 
-<details><summary> 14. Final Genome Locations </summary>
+<details><summary> 15. Final Genome Locations </summary>
 <p>
 
-* Final nuclear genome assembly (after FCS-GX, FCS-ADAPTOR, mito removal, scaffolded, gaps closed):
+* Final T2T nuclear genome assembly (after FCS-GX, FCS-ADAPTOR, mito removal, scaffolded, gaps closed):
 ```
-/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/12_tgsgapcloser/dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.tgsgapcloser.scaff_seqs
+/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/15_final_genome_files/dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.tgsgapcloser.scaff_seqs.fasta
 ```
 
-* Final nuclear genome assembly (after FCS-GX, FCS-ADAPTOR, mito removal, scaffolded, gaps closed) with mitochondrial genome added (I used `cat` to add the mtgenome to the end of the nuclear genome fasta, so it's just an additional contig int the fasta file):
+* Final T2T nuclear genome assembly (after FCS-GX, FCS-ADAPTOR, mito removal, scaffolded, gaps closed) with mitochondrial genome added (I used `cat` to add the mtgenome to the end of the nuclear genome fasta, so it's just an additional contig int the fasta file):
 ```
-/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/13_final_assembly_stats_postgapclosing/dd_as111_100x_final_nu_final_mt_combined.fasta
+/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/15_final_genome_files/dd_as111_100x_final_nu_final_mt_combined.fasta
 ```
 
 </details>
