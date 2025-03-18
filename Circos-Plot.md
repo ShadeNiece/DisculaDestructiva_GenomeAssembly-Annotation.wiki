@@ -88,11 +88,11 @@ Chr6    5597275
 Chr7    4418486
 Chr8    4560544
 ```
-* This is just the length of each chromosome. I just did this by subtracting the end and start of each chromosome from the `karyotype.txt` file.
+* This is just the length of each scaffold. I just did this by subtracting the end and start of each scaffold from the `karyotype.txt` file. Make sure the name of each scaffold or chromosome (whatever you have it named) is the same as the headers in your genome fasta.
 
-4. Run bedtools.
+4. Run bedtools (v2.31.1).
 ```
-nano run_bedtools_gc_content.qsh
+nano 01_run_bedtools_gc_content.qsh
 ```
 ```
 #!/bin/bash
@@ -120,35 +120,44 @@ bedtools nuc -fi dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.tg
 
 # Step 3: Extract only chromosome, start, end, and GC content (column 10)
 echo "Extracting relevant GC content..."
-awk '{if (NR>1) print $1, $2, $3, $10}' gc_content_windows.txt > gc_content.txt
+awk '{if (NR>1) print $1, $2, $3, $5}' gc_content_windows.txt > gc_content.txt
 
 echo "GC content calculation complete."
 ```
 ```
-sbatch run_bedtools_gc_content.qsh
+sbatch 01_run_bedtools_gc_content.qsh
+```
+* This should produce a `gc_content.txt` file that has the following format `<scaffold_name> <start_window_position> <end_window_position> <gc_content>`:
+```
+scaffold_1 0 10000 0.349500
+scaffold_1 10000 20000 0.408400
+scaffold_1 20000 30000 0.353400
+scaffold_1 30000 40000 0.383700
+etc............................
 ```
 
 </details>
 </p>
 
 
+<details><summary> 04. Make gene density file </summary>
+<p>
 
+* Working Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/circos_plot/data`
+* To plot gene density, you will need to have the gff3 file from genome annotation in a tab-separated format within the `gene_density.txt` file. I'll be using bedtools.
 
-
-
-
-
-
-
-
-
-Create a database for RepeatModeler
+1. Copy the gff3 (from BRAKER) to current directory.
 ```
-nano 01_.qsh
+cp ../../../../DisculaDestructiva_Annotation/04_BRAKER/braker_outputs/dd.gff3 .
+```
+
+2. Run bedtools.
+```
+nano 02_run_bedtools_gene_density.qsh
 ```
 ```
 #!/bin/bash
-#SBATCH --job-name=circos
+#SBATCH --job-name=bedtools
 #SBATCH --nodes=1
 #SBATCH --ntasks=30
 #SBATCH --mem=100G
@@ -160,5 +169,41 @@ nano 01_.qsh
 #SBATCH --mail-user=lwy647@vols.utk.edu
 
 eval "$(conda shell.bash hook)"
-conda activate circos
+conda activate bedtools
+
+# Step 1: Create genome windows (10 kb) based on genome.txt
+echo "Generating genome windows..."
+bedtools makewindows -g genome.txt -w 10000 > genome_windows.bed
+
+# Step 2: Create BED file for gene coordinates
+echo "Creating BED file for gene coordinates..."
+awk '$3 == "gene" {print $1"\t"$4"\t"$5}' dd.gff3 > genes_coordinates.bed
+
+# Step 3: Calculate number of genes in each window
+echo "Counting genes in each window..."
+bedtools intersect -a genome_windows.bed -b genes_coordinates.bed -c > gene_density.bed
+
+# Step 4: Get final gene density values (count/window size of 10kb)
+echo "Getting final gene density values..."
+awk '{print $1, $2, $3, $4, $4/10000}' gene_density.bed > gene_density.txt
 ```
+```
+sbatch 02_run_bedtools_gene_density.qsh
+```
+* This should produce a `gene_density.txt` file that has the following format `<scaffold_name> <start_window_position> <end_window_position> <gene_count> <gene_density>`:
+```
+scaffold_1 0 10000 1 0.0001
+scaffold_1 10000 20000 0 0
+scaffold_1 20000 30000 0 0
+scaffold_1 30000 40000 0 0
+scaffold_1 40000 50000 0 0
+scaffold_1 50000 60000 1 0.0001
+scaffold_1 60000 70000 0 0
+scaffold_1 70000 80000 1 0.0001
+scaffold_1 80000 90000 1 0.0001
+scaffold_1 90000 100000 2 0.0002
+etc............................
+```
+
+</details>
+</p>
