@@ -207,3 +207,17 @@ etc............................
 
 </details>
 </p>
+
+
+<details><summary> 05. Make transposable element density file </summary>
+<p>
+
+* Working Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/circos_plot/data`
+* To plot TE density, you will need to have the output bed file from RepeatMasker in a tab-separated format within the `te_density.txt` file. I'll be using bedtools.
+
+1. Copy the  file (from RepeatMasker) to current directory.
+```
+```
+
+</details>
+</p>
