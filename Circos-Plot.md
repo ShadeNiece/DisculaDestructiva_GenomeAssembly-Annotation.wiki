@@ -144,7 +144,7 @@ etc............................
 <p>
 
 * Working Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/circos_plot/data`
-* To plot gene density, you will need to have the gff3 file from genome annotation in a tab-separated format within the `gene_density.txt` file. I'll be using bedtools.
+* To plot gene density, you will need to have the gff3 file from genome annotation to create a tab-separated `gene_density.txt` file. I'll be using bedtools.
 
 1. Copy the gff3 (from BRAKER) to current directory.
 ```
@@ -213,10 +213,64 @@ etc............................
 <p>
 
 * Working Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/circos_plot/data`
-* To plot TE density, you will need to have the output bed file from RepeatMasker in a tab-separated format within the `te_density.txt` file. I'll be using bedtools.
+* To plot TE density, you will need to have the output gff file from RepeatMasker and feed that into bedtools to create a tab-separated `te_density.txt` file. I'll be using bedtools.
 
-1. Copy the  file (from RepeatMasker) to current directory.
+1. Copy the gff file (from RepeatMasker) to current directory.
 ```
+cp ../../../../DisculaDestructiva_Annotation/02_RepeatMasker-in_sphinx/dd_as111_100x_final_nu_final_mt_combined.fasta.out.gff .
+```
+
+2. Run bedtools.
+```
+nano 03_run_bedtools_te_density.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=bedtools
+#SBATCH --nodes=1
+#SBATCH --ntasks=30
+#SBATCH --mem=100G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=short
+#SBATCH --qos=short
+#SBATCH --time=03:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate bedtools
+
+# Step 1: Create genome windows (10 kb) based on genome.txt
+echo "Generating genome windows..."
+bedtools makewindows -g genome.txt -w 10000 > genome_windows.bed
+
+# Step 2: Create BED file for transposable elements (TEs)
+echo "Creating BED file for transposable elements..."
+awk '$3 == "dispersed_repeat" {print $1"\t"$4"\t"$5}' dd_as111_100x_final_nu_final_mt_combined.fasta.out.gff > te_coordinates.bed
+
+# Step 3: Calculate TE density in each window
+echo "Counting TEs in each window..."
+bedtools intersect -a genome_windows.bed -b te_coordinates.bed -c > te_density.bed
+
+# Step 4: Get final TE density values
+echo "Getting final TE density values..."
+awk '{print $1, $2, $3, $4, $4/10000}' te_density.bed > te_density.txt
+
+echo "TE calculations complete!"
+```
+```
+sbatch 03_run_bedtools_te_density.qsh
+```
+* This should produce a `te_density.txt` file that has the following format `<scaffold_name> <start_window_position> <end_window_position> <te_count> <te_density>`:
+```
+scaffold_1 0 10000 12 0.0012
+scaffold_1 10000 20000 9 0.0009
+scaffold_1 20000 30000 6 0.0006
+scaffold_1 30000 40000 3 0.0003
+scaffold_1 40000 50000 10 0.001
+scaffold_1 50000 60000 9 0.0009
+scaffold_1 60000 70000 15 0.0015
+etc............................
 ```
 
 </details>
