@@ -252,7 +252,7 @@ awk '$3 == "dispersed_repeat" {print $1"\t"$4"\t"$5}' dd_as111_100x_final_nu_fin
 echo "Counting TEs in each window..."
 bedtools intersect -a genome_windows.bed -b te_coordinates.bed -c > te_density.bed
 
-# Step 4: Get final TE density values
+# Step 4: Get final TE density values (count/window size of 10kb)
 echo "Getting final TE density values..."
 awk '{print $1, $2, $3, $4, $4/10000}' te_density.bed > te_density.txt
 
