@@ -88,7 +88,7 @@ Chr6    5597275
 Chr7    4418486
 Chr8    4560544
 ```
-* This is just the length of each scaffold. I just did this by subtracting the end and start of each scaffold from the `karyotype.txt` file. Make sure the name of each scaffold or chromosome (whatever you have it named) is the same as the headers in your genome fasta.
+* This is just the length of each scaffold/chromosome. If you have an indexed genome, you should be able to get the length that way. I got my chromosome lengths from my indexed genome that was used during STAR mapping for genome annotation: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/03_STAR/dd_genome_index/chrLength.txt`.
 
 4. Run bedtools (v2.31.1).
 ```
