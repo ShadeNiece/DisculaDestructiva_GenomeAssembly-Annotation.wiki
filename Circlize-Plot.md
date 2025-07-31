@@ -1,6 +1,5 @@
 ## Background
-* Circos plot generated for T2T genome assembly of _Discula destructiva_ isolate AS111. Plot used in PLOS Pathogens submission 2025.
-* This is my documentation for how I created my Circos plot because Circos is quite extensive.
+* Circlize plot generated for T2T genome assembly of _Discula destructiva_ isolate AS111. Plot used in Niece et al., 2025 PLOS Pathogens submission.
 
 ## Pipeline
 
