@@ -1,7 +1,7 @@
 ## Background
 * Circlize plot generated for T2T genome assembly of _Discula destructiva_ isolate AS111. Plot used in Niece et al., 2025 PLOS Pathogens submission.
 * Plotting: gc content, gene density, transposable element density
-* Main Directory: `/lustre/isaac24/proj/UTK0032/sniece/DisculaDestructiva_circlize_plot/plot_data_prep`
+* Main Directory: `/lustre/isaac24/proj/UTK0032/sniece/DisculaDestructiva_circlize_plot`
 
 ## Pipeline
 
@@ -15,7 +15,12 @@
 cp ../../../DisculaDestructiva_GenomeAssembly/analysis/15_final_genome_files/dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.tgsgapcloser.scaff_seqs.fasta .
 ```
 
-2. Create a file that contains chromosome names and the length of each.
+2. Index genome fasta to get chromosome lengths
+```
+samtools faidx dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.tgsgapcloser.scaff_seqs.fasta
+```
+
+3. Create a file that contains chromosome names and the length of each (this will be the 2nd column of the `genome.fai` file you just made).
 ```
 nano chromosome_lengths.txt
 ```
@@ -30,7 +35,7 @@ scaffold_7	4418486
 scaffold_8	4560544
 ```
 
-3. Use bedtools to generate 1kb windows and calculate GC content.
+4. Use bedtools to generate 1kb windows and calculate GC content.
 ```
 nano 01_run_bedtools_gc_content.qsh
 ```
@@ -77,9 +82,10 @@ sbatch 01_run_bedtools_gc_content.qsh
 
 * Working Directory: `/lustre/isaac24/proj/UTK0032/sniece/DisculaDestructiva_circlize_plot/plot_data_prep/gene_density`
 
-1. Copy gff3 file from structural annotations (BRAKER3).
+1. Copy gff3 file from structural annotations (BRAKER3) and copy the `chromosome_lengths.txt`.
 ```
 cp ../../../DisculaDestructiva_Annotation/04_BRAKER/braker_outputs/dd.gff3 .
+cp ../gc_content/chromosome_lengths.txt .
 ```
 
 2. Use bedtools to generate 1kb windows and calculate gene density.
@@ -131,9 +137,10 @@ sbatch 02_run_bedtools_gene_density.qsh
 
 * Working Directory: `/lustre/isaac24/proj/UTK0032/sniece/DisculaDestructiva_circlize_plot/plot_data_prep/te_density`
 
-1. Copy gff3 file from repeat masking (RepeatMasker).
+1. Copy gff3 file from repeat masking (RepeatMasker) and copy the `chromosome_lengths.txt`.
 ```
 cp ../../../DisculaDestructiva_Annotation/02_RepeatMasker-in_sphinx/dd_as111_100x_final_nu_final_mt_combined.fasta.out.gff .
+cp ../gc_content/chromosome_lengths.txt .
 ```
 
 2. Use bedtools to generate 1kb windows and calculate transposable element density.
@@ -183,8 +190,151 @@ sbatch 03_run_bedtools_te_density.qsh
 </p>
 
 
-<details><summary> 0####. Run Circlize (v0.4.16) in RStudio </summary>
+<details><summary> 04. Run Circlize (v0.4.16) in RStudio </summary>
 <p>
+
+* Copy of R script: `/lustre/isaac24/proj/UTK0032/sniece/DisculaDestructiva_circlize_plot/circlize_plot.R`
+
+```
+#####################################
+#####################################
+## Install & load Circlize package ##
+#####################################
+#####################################
+#install.packages("circlize")
+library(circlize)
+library(RColorBrewer)
+library(ggplot2)
+setwd("/Users/shadeniece/Desktop/Discula/circlize")
+
+
+#################################################################################
+#################################################################################
+## 1. Load data (chromosome lengths, GC content, gene density, and TE density) ##
+#################################################################################
+#################################################################################
+chr_info <- read.table("chromosome_lengths.txt", header = FALSE, col.names = c("chr", "length"))
+chr_info$chr <- factor(chr_info$chr, levels = chr_info$chr)
+
+gc_data <- read.table("gc_content_1kb_new.txt", header = FALSE, col.names = c("chr", "start", "end", "gc_percent"))
+
+gene_density_data <- read.table("gene_density_1kb_new.txt", header = FALSE, col.names = c("chr", "start", "end", "gene_percent"))
+
+te_density_data <- read.table("te_density_1kb_new.txt", header = FALSE, col.names = c("chr", "start", "end", "te_percent"))
+
+
+#########################################
+#########################################
+## 2. Initialize the data for circlize ##
+#########################################
+#########################################
+# Generate distinct colors for each chromosome:
+chromosome_colors <- setNames(brewer.pal(n = nrow(chr_info), name = "Set3"), chr_info$chr)
+
+# Open png device:
+png("dd_as111_circlize_plot.png", width = 3000, height = 3000, res = 600)
+
+# Initialize circlize plot:
+circos.clear()
+circos.initialize(factors = chr_info$chr,
+                  xlim = cbind(rep(0, nrow(chr_info)), chr_info$length))
+
+#############################################################
+#############################################################
+## 3. Add tracks into the circlize plot for each data type ##
+#############################################################
+#############################################################
+## Track 1: Chromosome numbers and ticks ##
+# Set spacing between circlize tracks
+circos.par(track.margin = c(0.01, 0.05))  # inner and outer spacing between tracks
+
+# a) Outer track: chromosome labels (outside)
+circos.track(ylim = c(0, 1), track.height = 0.05, bg.border = NA, panel.fun = function(x, y) {
+  current_chr <- get.cell.meta.data("sector.index")
+  max_len <- get.cell.meta.data("xlim")[2]
+
+  circos.text(x = max_len / 2, y = 1.2, labels = current_chr,
+              facing = "outside", niceFacing = TRUE, cex = 0.8)
+})
+
+# b) Inner track: chromosome ticks and axis with colored backgrounds per chromosome
+circos.track(ylim = c(0, 1),
+             track.height = 0.1,
+             bg.border = TRUE,
+             bg.col = chromosome_colors,  # color by chromosome
+             panel.fun = function(x, y) {
+               max_len <- get.cell.meta.data("xlim")[2]
+
+               major_ticks <- seq(0, max_len, by = 1000000)
+               tick_labels <- paste0(major_ticks / 1e6, " Mb")
+               tick_labels[1] <- ""
+
+               circos.axis(h = "top",
+                           major.at = major_ticks,
+                           labels = tick_labels,
+                           labels.cex = 0.5,
+                           labels.facing = "inside",
+                           labels.niceFacing = TRUE)
+             })
+
+## Track 2: GC content % histogram ##
+circos.track(ylim = c(0, 100), track.height = 0.15, bg.border = TRUE,
+             bg.col = "#eeeeee",        # optional gray background
+             track.margin = c(0.01, 0.01),
+             panel.fun = function(x, y) {
+               current_chr <- get.cell.meta.data("sector.index")
+               df <- gc_data[gc_data$chr == current_chr, ]
+
+               if (nrow(df) > 0) {
+                 circos.rect(xleft = df$start,
+                             ybottom = 0,
+                             xright = df$end,
+                             ytop = df$gc_percent,
+                             col = "#1f78b4",  # Blue bars
+                             border = NA)      # no border lines
+               }
+             })
+
+## Track 3: Gene density line plot ##
+circos.track(ylim = c(0, 1), track.height = 0.1, bg.border = TRUE,
+             bg.col = "#eeeeee",
+             track.margin = c(0.01, 0),
+             panel.fun = function(x, y) {
+               current_chr <- get.cell.meta.data("sector.index")
+               df <- gene_density_data[gene_density_data$chr == current_chr, ]
+               if (nrow(df) > 0) {
+                 midpoints <- (df$start + df$end) / 2
+                 circos.lines(x = midpoints,
+                              y = df$gene_percent,
+                              col = "orange",
+                              lwd = 1.5,
+                              type = "l")
+               }
+             })
+
+## Track 4: Transposable element density bar plot ##
+circos.track(ylim = c(0, 1), track.height = 0.1, bg.border = TRUE,
+             bg.col = "#eeeeee",
+             track.margin = c(0, 0.01),
+             panel.fun = function(x, y) {
+               current_chr <- get.cell.meta.data("sector.index")
+               df <- te_density_data[te_density_data$chr == current_chr, ]
+               if (nrow(df) > 0) {
+                 midpoints <- (df$start + df$end) / 2
+                 circos.lines(x = midpoints,
+                              y = df$te_percent,
+                              col = "purple",
+                              lwd = 1.5,
+                              type = "l")
+               }
+             })
+# Close device to write the file
+dev.off()
+```
+
+**Here's my plot!**
+<img width="800" height="500" alt="Figures(in-text)-7" src="https://github.com/user-attachments/assets/54f2c16c-b5a5-4ae1-a731-b0f6cae13a66" />
+
 
 
 </details>
