@@ -1,14 +1,6 @@
 ## Download raw data
 I downloaded my raw HiFi and Hi-C data using Globus, which can be found [here](https://github.com/ShadeNiece/DisculaDestructiva_GenomeAssembly-Annotation/wiki/Raw-Data-(Hi%E2%80%90C-&-PacBio-HiFi))
 
-## Install hifiasm
-I followed the installation documentation on the [hifiasm GitHub](https://github.com/chhylp123/hifiasm)
-```
-cd /lustre/isaac/proj/UTK0032/sniece/software
-git clone https://github.com/chhylp123/hifiasm
-cd hifiasm && make
-```
-
 ## Pipeline
 <details><summary> 01. PBTK (PacBio Toolkit): bam2fastq </summary>
 <p>
