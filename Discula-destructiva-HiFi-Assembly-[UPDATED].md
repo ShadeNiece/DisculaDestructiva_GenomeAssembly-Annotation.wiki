@@ -1,10 +1,5 @@
-* Received HiFi data from University of Washington 5/6/2024
-* Path to raw data in ISAAC-NG: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/raw_data/dd_hifi_raw/HiFiRun_Improved_May2024/Discula_ps.SN.HFSS/r84046_20240503_231430_1_C01/hifi_reads`
-* Long story short, the Revio malfunctioned during my first HiFi run from Feb 2024, and we were only able to generate a total of 327 Mbp instead of the expected 75-90 Gbp of data. UW offered to redo QC, library prep, and sequencing for free, so they redid the HiFi run in May 2024. This new run generated 93.51 Gbp of data. 
-
-
-## Download data
-I downloaded my raw HiFi data to the above directory in ISAAC-NG using Globus.
+## Download raw data
+I downloaded my raw HiFi and Hi-C data using Globus, which can be found [here](https://github.com/ShadeNiece/DisculaDestructiva_GenomeAssembly-Annotation/wiki/Raw-Data-(Hi%E2%80%90C-&-PacBio-HiFi))
 
 ## Install hifiasm
 I followed the installation documentation on the [hifiasm GitHub](https://github.com/chhylp123/hifiasm)
@@ -116,11 +111,19 @@ sbatch run_longqc.qsh
 <details><summary> 03. Hifiasm (NO DOWNSAMPLING) </summary>
 <p>
 
-Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/03_hifiasm`
+* Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/03_hifiasm`
 
-Documentation: [https://github.com/chhylp123/hifiasm](https://github.com/chhylp123/hifiasm)
+* Documentation: [https://github.com/chhylp123/hifiasm](https://github.com/chhylp123/hifiasm)
 
-I had ~2000x coverage with the raw data, so I had to downsample using seqtk and run hifiasm with different coverages (30x, 50x, 100x). All variations of hifiasm with the differing coverage are below.
+* I had ~2000x coverage with the raw data, so I had to downsample using seqtk and run hifiasm with different coverages (30x, 50x, 100x). All variations of hifiasm with the differing coverage are below.
+
+* Install hifiasm
+I followed the installation documentation on the [hifiasm GitHub](https://github.com/chhylp123/hifiasm)
+```
+cd /lustre/isaac/proj/UTK0032/sniece/software
+git clone https://github.com/chhylp123/hifiasm
+cd hifiasm && make
+```
 
 1. Link the HiFi and Hi-C fastq files
 ```
@@ -2288,7 +2291,7 @@ sbatch 04_run_step4_yahs_hic-maps.qsh
 </details>
 </p>
 
-<details><summary> 10. Juicer Toolbox (JBAT): Manual Correction </summary>
+<details><summary> 10. Juicebox Assembly Toolbox (JBAT): Manual Correction </summary>
 <p>
 
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/10_JBAT`
